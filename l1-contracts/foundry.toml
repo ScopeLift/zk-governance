@@ -1,4 +1,5 @@
 [profile.default]
+  allow_paths = ["../l2-contracts"]
   evm_version = "cancun"
   fs_permissions = [
     { access = "read", path = "./zkout" },
@@ -9,14 +10,25 @@
     { access = "read-write", path = "./script-out" },
   ]
   fuzz = { runs = 50 }
+  libs = ["lib"]
   optimizer = true
   optimizer_runs = 10_000_000
+  out = "out"
+  # Import the sibling L2 project directly, without a symlink.
+  # Keep the token's OpenZeppelin 4 dependencies scoped to L2 sources.
+  # Scoped mappings must precede the L1 OpenZeppelin 5 defaults.
   remappings = [
+    "@l2-contracts/=../l2-contracts/src/",
+    "src/ZkTokenV1.sol=../l2-contracts/src/ZkTokenV1.sol",
+    "src/ZkTokenV2.sol=../l2-contracts/src/ZkTokenV2.sol",
+    "../l2-contracts/:@openzeppelin/contracts/=../l2-contracts/lib/openzeppelin-contracts/contracts/",
+    "../l2-contracts/:@openzeppelin/contracts-upgradeable/=../l2-contracts/lib/openzeppelin-contracts-upgradeable/contracts/",
     "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
     "@openzeppelin/foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
   ]
   solc_version = "0.8.24"
+  src = "src"
   verbosity = 3
 
 [profile.ci]
