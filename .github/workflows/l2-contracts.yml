@@ -39,9 +39,9 @@ jobs:
     defaults:
       run:
         working-directory: ./l2-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         timeout-minutes: 5
         with:
           submodules: true
@@ -50,18 +50,22 @@ jobs:
       - name: Install zksync-foundry
         timeout-minutes: 5
         uses: ./.github/actions/install-zksync-foundry
+        with:
+          version: v0.1.10
 
       # Pinned because the hardhat zksync plugin fails on newer Node releases ("maxRedirections is not supported"), which
       # newer runner images ship by default.
       - name: Install Node
         timeout-minutes: 5
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: l2-contracts/package-lock.json
 
       - name: Install dependencies
         timeout-minutes: 10
-        run: forge install && npm install
+        run: forge install && npm ci
 
       - name: Build
         timeout-minutes: 30
@@ -75,7 +79,7 @@ jobs:
     defaults:
       run:
         working-directory: ./l2-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -84,7 +88,7 @@ jobs:
       # Integration tests are excluded from both the shard selection and the run, so the two stay in step.
       EXCLUDED_TEST_PATH: test/*.integration.t.sol
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         timeout-minutes: 5
         with:
           submodules: true
@@ -93,6 +97,8 @@ jobs:
       - name: Install zksync-foundry
         timeout-minutes: 5
         uses: ./.github/actions/install-zksync-foundry
+        with:
+          version: v0.1.10
 
       - name: Install dependencies
         timeout-minutes: 10
@@ -132,9 +138,9 @@ jobs:
     defaults:
       run:
         working-directory: ./l2-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         timeout-minutes: 5
         with:
           fetch-depth: 1
@@ -143,13 +149,15 @@ jobs:
       # newer runner images ship by default.
       - name: Install Node
         timeout-minutes: 5
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: 20
+          cache: npm
+          cache-dependency-path: l2-contracts/package-lock.json
 
       - name: Install dependencies
         timeout-minutes: 10
-        run: npm install
+        run: npm ci
 
       - name: Build
         timeout-minutes: 15
@@ -167,10 +175,10 @@ jobs:
     defaults:
       run:
         working-directory: ./l2-contracts
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       # scopelint only reads the sources, so the job needs no submodules.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         timeout-minutes: 5
         with:
           fetch-depth: 1
@@ -192,7 +200,7 @@ jobs:
   test:
     if: always()
     needs: [build, forge-test, hardhat-test]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Check build and test results
         timeout-minutes: 5
