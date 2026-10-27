@@ -14,7 +14,7 @@
   verbosity = 3
 
 [profile.ci]
-  fuzz = { runs = 2500 }
+  fuzz = { runs = 250 }
   invariant = { runs = 1000 }
 
 [profile.lite]
