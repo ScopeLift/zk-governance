@@ -31,6 +31,7 @@ on:
 
 env:
   FOUNDRY_PROFILE: ci
+  FOUNDRY_ZKSYNC_VERSION: v0.1.10
 
 # Every step has a timeout so a hung step (e.g. a stalled --zksync build or test) fails instead of holding a runner until
 # the 6-hour job limit. Each timeout is a few times the step's slowest observed duration.
@@ -51,7 +52,7 @@ jobs:
         timeout-minutes: 5
         uses: ./.github/actions/install-zksync-foundry
         with:
-          version: v0.1.10
+          version: ${{ env.FOUNDRY_ZKSYNC_VERSION }}
 
       # Pinned because the hardhat zksync plugin fails on newer Node releases ("maxRedirections is not supported"), which
       # newer runner images ship by default.
@@ -98,7 +99,7 @@ jobs:
         timeout-minutes: 5
         uses: ./.github/actions/install-zksync-foundry
         with:
-          version: v0.1.10
+          version: ${{ env.FOUNDRY_ZKSYNC_VERSION }}
 
       - name: Install dependencies
         timeout-minutes: 10
