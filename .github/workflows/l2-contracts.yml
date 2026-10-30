@@ -166,7 +166,7 @@ jobs:
 
       - name: Run Era test node
         timeout-minutes: 5
-        uses: dutterbutter/era-test-node-action@v0.1.3
+        uses: dutterbutter/era-test-node-action@36ffd2eefd46dc16e7e2a8e1715124400ec0a3ba # v0.1.3
 
       - name: Run hardhat tests
         timeout-minutes: 15
