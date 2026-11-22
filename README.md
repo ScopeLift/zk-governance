@@ -3,6 +3,9 @@ This project includes Ethereum smart contracts for ZK governance.
 
 ## L1 contracts
 
+See [L1ZkToken deployment](l1-contracts/DEPLOYMENT.md) for configuration, local and fork tests,
+deployment records, and verification.
+
 ### Development
 
 #### Requirements

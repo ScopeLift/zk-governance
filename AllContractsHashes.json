@@ -351,11 +351,11 @@
   },
   {
     "contractName": "l1-contracts/token/L1ZkToken",
-    "evmBytecodeHash": "0xd01d407adb16897d08c1fb9b66ed47fa3a498203f3767fbca4db3a0397a21450",
+    "evmBytecodeHash": "0xa8bc7cc21456c40161b775552c6359d86d2d9f961ff82fe9daf7908b353d84c4",
     "evmBytecodePath": "/l1-contracts/token/out/L1ZkToken.sol/L1ZkToken.json",
-    "evmDeployedBytecodeHash": "0x1340bd92672adfab044f616570d2141ff11499cfe323588233706f1b62b65a94",
-    "evmDeployedBytecodeBlakeHash": "0xabf8f6e5960479ac91ffd4df63abc2d2ce58e53054d1a18496727fc4e63c0af8",
-    "evmDeployedBytecodeLength": 17038,
+    "evmDeployedBytecodeHash": "0x0fd32f4238dcd0215becd9e25077d1b3d48d2128d1b797dafee657a2e1e4d72c",
+    "evmDeployedBytecodeBlakeHash": "0xec84ab7e349df4a4e3397f0e247cabc9df14a4522ddeca57f0feea29b9e306fc",
+    "evmDeployedBytecodeLength": 17961,
     "zkBytecodeHash": null,
     "zkBytecodePath": null
   },

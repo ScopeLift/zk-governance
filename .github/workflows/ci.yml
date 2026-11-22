@@ -48,7 +48,8 @@ jobs:
         timeout-minutes: 15
         env:
           FOUNDRY_PROFILE: token
-        run: forge test
+        # Pinned fork simulations require archive RPC endpoints.
+        run: forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
 
   hashes:
     # Rebuild the release artifacts, recompute every contract's

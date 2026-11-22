@@ -5,7 +5,6 @@ import {Test} from "forge-std/Test.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 import {L1ZkToken} from "../../src/governance/L1ZkToken.sol";
-import {ZkTokenV1} from "../../src/governance/ZkTokenV1.sol";
 
 contract L1ZkTokenTest is Test {
     L1ZkToken internal implementation;
@@ -20,11 +19,8 @@ contract L1ZkTokenTest is Test {
     }
 
     function _deployInitializedToken(address _admin) internal returns (L1ZkToken) {
-        return L1ZkToken(
-            address(
-                new ERC1967Proxy(address(implementation), abi.encodeCall(ZkTokenV1.initialize, (_admin, _admin, 0)))
-            )
-        );
+        bytes memory _initializer = abi.encodeCall(L1ZkToken.initializeL1, (_admin));
+        return L1ZkToken(address(new ERC1967Proxy(address(implementation), _initializer)));
     }
 
     function _grantAdapterMintingAuthority() internal {
@@ -66,7 +62,63 @@ contract Initialize is L1ZkTokenTest {
         assertEq(token.getRoleAdmin(token.BURNER_ROLE()), token.BURNER_ADMIN_ROLE());
     }
 
-    function testFuzz_RevertIf_TheImplementationIsInitialized(
+    function testFuzz_DoesNotGrantTheMinterRoleToTheAdministrator(address _admin) public {
+        vm.assume(_admin != address(0));
+        L1ZkToken _token = _deployInitializedToken(_admin);
+        assertFalse(_token.hasRole(_token.MINTER_ROLE(), _admin));
+    }
+
+    function testFuzz_DoesNotGrantTheBurnerRoleToTheAdministrator(address _admin) public {
+        vm.assume(_admin != address(0));
+        L1ZkToken _token = _deployInitializedToken(_admin);
+        assertFalse(_token.hasRole(_token.BURNER_ROLE(), _admin));
+    }
+
+    function test_RevertIf_TheAdministratorIsTheZeroAddress() public {
+        vm.expectRevert(L1ZkToken.L1ZkToken__InvalidAdmin.selector);
+        _deployInitializedToken(address(0));
+    }
+
+    function testFuzz_RevertIf_TheImplementationIsInitialized(address _admin) public {
+        vm.expectRevert(L1ZkToken.L1ZkToken__AlreadyInitialized.selector);
+        implementation.initializeL1(_admin);
+    }
+
+    function testFuzz_RevertIf_TheProxyIsInitializedTwice(address _admin) public {
+        vm.expectRevert(L1ZkToken.L1ZkToken__AlreadyInitialized.selector);
+        token.initializeL1(_admin);
+    }
+
+    function testFuzz_RevertIf_TheProxyWasInitializedWithTheInheritedV1Initializer(address _newAdmin) public {
+        vm.assume(_newAdmin != address(0));
+        L1ZkToken _token = _deployTokenWithInheritedV1Initializer();
+
+        vm.expectRevert(L1ZkToken.L1ZkToken__AlreadyInitialized.selector);
+        vm.prank(_newAdmin);
+        _token.initializeL1(_newAdmin);
+    }
+
+    function testFuzz_RevertIf_TheProxyWasInitializedWithTheInheritedV2Initializer(address _newAdmin) public {
+        vm.assume(_newAdmin != address(0));
+        L1ZkToken _token = L1ZkToken(address(new ERC1967Proxy(address(implementation), "")));
+        _token.initializeV2();
+
+        vm.expectRevert(L1ZkToken.L1ZkToken__AlreadyInitialized.selector);
+        vm.prank(_newAdmin);
+        _token.initializeL1(_newAdmin);
+    }
+
+    function testFuzz_RevertIf_TheProxyWasInitializedWithBothInheritedInitializers(address _newAdmin) public {
+        vm.assume(_newAdmin != address(0));
+        L1ZkToken _token = _deployTokenWithInheritedV1Initializer();
+        _token.initializeV2();
+
+        vm.expectRevert(L1ZkToken.L1ZkToken__AlreadyInitialized.selector);
+        vm.prank(_newAdmin);
+        _token.initializeL1(_newAdmin);
+    }
+
+    function testFuzz_RevertIf_TheImplementationIsInitializedWithTheInheritedV1Initializer(
         address _admin,
         address _mintReceiver,
         uint256 _mintAmount
@@ -75,11 +127,24 @@ contract Initialize is L1ZkTokenTest {
         implementation.initialize(_admin, _mintReceiver, _mintAmount);
     }
 
-    function testFuzz_RevertIf_TheProxyIsInitializedTwice(address _admin, address _mintReceiver, uint256 _mintAmount)
-        public
-    {
+    function testFuzz_RevertIf_TheProxyIsInitializedWithTheInheritedV1Initializer(
+        address _admin,
+        address _mintReceiver,
+        uint256 _mintAmount
+    ) public {
         vm.expectRevert("Initializable: contract is already initialized");
         token.initialize(_admin, _mintReceiver, _mintAmount);
+    }
+
+    function _deployTokenWithInheritedV1Initializer() internal returns (L1ZkToken) {
+        return L1ZkToken(
+            address(
+                new ERC1967Proxy(
+                    address(implementation),
+                    abi.encodeWithSignature("initialize(address,address,uint256)", admin, holder, 1e18)
+                )
+            )
+        );
     }
 }
 
@@ -87,6 +152,11 @@ contract InitializeV2 is L1ZkTokenTest {
     function test_RevertIf_TheImplementationIsReinitialized() public {
         vm.expectRevert("Initializable: contract is already initialized");
         implementation.initializeV2();
+    }
+
+    function test_RevertIf_TheProxyIsReinitialized() public {
+        vm.expectRevert("Initializable: contract is already initialized");
+        token.initializeV2();
     }
 }
 
