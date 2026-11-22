@@ -480,6 +480,16 @@
     "zkBytecodePath": null
   },
   {
+    "contractName": "l1-contracts/governance/ZkGovOpsGovernor",
+    "evmBytecodeHash": "0xcebdc6272f4ed1a3dcb4f80a610fbd9a6be35c5ccda1ea3cec399635119b9198",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ZkGovOpsGovernor.sol/ZkGovOpsGovernor.json",
+    "evmDeployedBytecodeHash": "0xdb80302579514eb44d3955784f0052b4fd6db7ad59b88e98bfd9afa724e5ceca",
+    "evmDeployedBytecodeBlakeHash": "0xbf3a28370abbf3ca476803f0acdfebf74656c4153a732c92c20de970aecd3d0d",
+    "evmDeployedBytecodeLength": 18989,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
     "contractName": "l1-contracts/governance/ZkProtocolGovernor",
     "evmBytecodeHash": "0xeca5f6d383c1f11ff752eebd7b5fbb035bcd61e7fb085669dd80ebde72ded5ef",
     "evmBytecodePath": "/l1-contracts/governance/out/release/ZkProtocolGovernor.sol/ZkProtocolGovernor.json",
