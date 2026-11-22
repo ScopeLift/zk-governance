@@ -88,10 +88,15 @@ jobs:
           FOUNDRY_PROFILE: token
         run: forge build src/token --out token/out --cache-path token/cache/release
 
-      - name: Install l2-contracts deps + build (EVM + zkSync)
-        timeout-minutes: 30
+      - name: Install l2-contracts dependencies
+        timeout-minutes: 10
         working-directory: ./l2-contracts
-        run: forge install && npm install && npm run compile
+        run: forge install && npm install
+
+      # The shared build pins the Era remappings that reproduce the upstream hashes.
+      - name: Build l2-contracts (EVM + zkSync)
+        timeout-minutes: 30
+        run: npm run build:l2
 
       - name: Install root deps
         timeout-minutes: 10

@@ -9,9 +9,6 @@
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
     "@openzeppelin/foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
     "@murky/=lib/murky/",
-    # Keep the upstream metadata when both OpenZeppelin trees offer these mappings.
-    "erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/",
-    "openzeppelin/=lib/openzeppelin-contracts/contracts/",
   ]
   solc_version = "0.8.24"
   verbosity = 3

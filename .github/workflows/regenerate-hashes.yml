@@ -45,9 +45,12 @@ jobs:
           FOUNDRY_PROFILE: token
         run: forge build src/token --out token/out --cache-path token/cache/release
 
-      - name: Install l2-contracts deps + build (EVM + zkSync)
+      - name: Install l2-contracts dependencies
         working-directory: ./l2-contracts
-        run: forge install && npm install && npm run compile
+        run: forge install && npm install
+
+      - name: Build l2-contracts (EVM + zkSync)
+        run: npm run build:l2
 
       - name: Install root deps
         run: yarn install --frozen-lockfile
