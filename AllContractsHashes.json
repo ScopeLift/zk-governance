@@ -490,6 +490,16 @@
     "zkBytecodePath": null
   },
   {
+    "contractName": "l1-contracts/governance/ZkTokenGovernor",
+    "evmBytecodeHash": "0xede028a1485cd24f7f918a9106b5650e8874e34e69392766996bac28099b8e75",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ZkTokenGovernor.sol/ZkTokenGovernor.json",
+    "evmDeployedBytecodeHash": "0x1637a48078fc9958c86c75d446398692faed27413431d04bef3abaedc1174f1a",
+    "evmDeployedBytecodeBlakeHash": "0xe874f385168627fcba049be17f568794a7c3f0919788b443cab67a6de525e00f",
+    "evmDeployedBytecodeLength": 19504,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
     "contractName": "l1-contracts/governance/ZkTokenV1",
     "evmBytecodeHash": "0xe38827562d2d4111284f60ccb5f65bb1d2180b96bbc2775c937a6283b9c5bf2b",
     "evmBytecodePath": "/l1-contracts/governance/out/release/ZkTokenV1.sol/ZkTokenV1.json",
