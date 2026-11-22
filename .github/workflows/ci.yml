@@ -44,8 +44,14 @@ jobs:
         timeout-minutes: 15
         run: forge test
 
+      - name: Run L1 token tests
+        timeout-minutes: 15
+        env:
+          FOUNDRY_PROFILE: token
+        run: forge test
+
   hashes:
-    # Rebuild both projects from source, recompute every contract's
+    # Rebuild the release artifacts, recompute every contract's
     # bytecode hash, and fail the build if AllContractsHashes.json doesn't
     # match. Mirrors era-contracts' `calculate-hashes:check` so reviewers
     # can spot any unexpected bytecode drift across PRs without doing a
@@ -74,6 +80,13 @@ jobs:
         timeout-minutes: 15
         working-directory: ./l1-contracts
         run: forge install && forge build
+
+      - name: Build L1 token release artifacts
+        timeout-minutes: 15
+        working-directory: ./l1-contracts
+        env:
+          FOUNDRY_PROFILE: token
+        run: forge build src/token --out token/out --cache-path token/cache/release
 
       - name: Install l2-contracts deps + build (EVM + zkSync)
         timeout-minutes: 30

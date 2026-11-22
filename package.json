@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build-all-contracts": "(cd l1-contracts && forge build) && (cd l2-contracts && npm run compile)",
+    "build-all-contracts": "(cd l1-contracts && forge build) && yarn build:l1-token && (cd l2-contracts && npm run compile)",
+    "build:l1-token": "cd l1-contracts && FOUNDRY_PROFILE=token forge build src/token --out token/out --cache-path token/cache/release",
     "calculate-hashes:check": "ts-node scripts/calculate-hashes.ts --check-only",
     "calculate-hashes:fix": "ts-node scripts/calculate-hashes.ts",
     "calculate-hashes:rebuild-and-fix": "yarn build-all-contracts && yarn calculate-hashes:fix"

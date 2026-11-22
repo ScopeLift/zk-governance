@@ -4,8 +4,8 @@ pragma solidity 0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
-import {L1ZkToken} from "../src/L1ZkToken.sol";
-import {ZkTokenV1} from "@l2-contracts/ZkTokenV1.sol";
+import {L1ZkToken} from "../../src/token/L1ZkToken.sol";
+import {ZkTokenV1} from "../../src/token/ZkTokenV1.sol";
 
 contract L1ZkTokenTest is Test {
     L1ZkToken internal implementation;

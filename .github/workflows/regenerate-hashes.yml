@@ -1,6 +1,6 @@
 name: Regenerate AllContractsHashes
 
-# Rebuild both projects from source, recompute every contract's bytecode
+# Rebuild the release artifacts, recompute every contract's bytecode
 # hash, and — if AllContractsHashes.json has drifted — commit the refresh
 # directly to the branch the workflow ran against. Manual trigger
 # (Actions tab → "Run workflow", pick this branch from the dropdown) so
@@ -38,6 +38,12 @@ jobs:
       - name: Install l1-contracts deps + build (EVM)
         working-directory: ./l1-contracts
         run: forge install && forge build
+
+      - name: Build L1 token release artifacts
+        working-directory: ./l1-contracts
+        env:
+          FOUNDRY_PROFILE: token
+        run: forge build src/token --out token/out --cache-path token/cache/release
 
       - name: Install l2-contracts deps + build (EVM + zkSync)
         working-directory: ./l2-contracts

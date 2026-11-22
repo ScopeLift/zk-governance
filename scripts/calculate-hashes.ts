@@ -1,5 +1,4 @@
-// Walk every compiled Solidity artifact in `l1-contracts/{out,zkout}` and
-// `l2-contracts/{out,zkout}`, hash the bytecode, and emit a sorted snapshot at
+// Walk the root L1, L1 token release, and L2 artifacts, hash the bytecode, and emit a sorted snapshot at
 // `AllContractsHashes.json`. Mirrors the same script in `era-contracts`
 // (`contracts/scripts/calculate-hashes.ts`) so reviewers can spot any unexpected
 // bytecode drift across PRs without diffing against a fresh `forge build`.
@@ -22,7 +21,7 @@ import { hashBytecode } from "zksync-ethers/build/utils";
 // `out/`-and-`zkout/` artifact paths under each root so the skipped-folder
 // list (`SKIPPED_FOLDERS`) can be expressed as source dirs rather than
 // post-build artifact paths.
-const SOLIDITY_SOURCE_CODE_PATHS = ["l1-contracts/", "l2-contracts/"];
+const SOLIDITY_SOURCE_CODE_PATHS = ["l1-contracts/", "l1-contracts/token/", "l2-contracts/"];
 const OUTPUT_FILE_PATH = "AllContractsHashes.json";
 
 // Source folders whose artifacts are not part of the deployed surface (tests

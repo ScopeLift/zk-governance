@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {ZkTokenV3} from "@l2-contracts/ZkTokenV3.sol";
+import {ZkTokenV3} from "./ZkTokenV3.sol";
 
 /// @title L1ZkToken
 /// @author [ScopeLift](https://scopelift.co)
