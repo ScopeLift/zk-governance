@@ -17,7 +17,7 @@
     "@openzeppelin/foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
   ]
   # The token profile supplies its own OpenZeppelin v4 remappings.
-  skip = ["**/src/token/**", "**/test/token/**"]
+  skip = ["**/src/governance/**", "**/test/token/**"]
   solc_version = "0.8.24"
   verbosity = 3
 
@@ -32,7 +32,7 @@
   optimizer = false
 
 [profile.token]
-  src = "src/token"
+  src = "src/governance"
   test = "test/token"
   script = "scripts/token"
   out = "token/test/out"

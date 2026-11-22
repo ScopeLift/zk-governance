@@ -5,9 +5,9 @@
 pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {ZkTokenV3} from "../../src/token/ZkTokenV3.sol";
-import {ZkTokenV2} from "../../src/token/ZkTokenV2.sol";
-import {ZkTokenV1} from "../../src/token/ZkTokenV1.sol";
+import {ZkTokenV3} from "../../src/governance/ZkTokenV3.sol";
+import {ZkTokenV2} from "../../src/governance/ZkTokenV2.sol";
+import {ZkTokenV1} from "../../src/governance/ZkTokenV1.sol";
 import {Strings} from "openzeppelin-contracts-v4/utils/Strings.sol";
 import {ProxyAdmin} from "openzeppelin-contracts-v4/proxy/transparent/ProxyAdmin.sol";
 import {

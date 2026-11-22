@@ -86,7 +86,7 @@ jobs:
         working-directory: ./l1-contracts
         env:
           FOUNDRY_PROFILE: token
-        run: forge build src/token --out token/out --cache-path token/cache/release
+        run: forge build src/governance --out token/out --cache-path token/cache/release
 
       - name: Install l2-contracts dependencies
         timeout-minutes: 10

@@ -5,8 +5,8 @@
 pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
-import {ZkTokenV1} from "../../src/token/ZkTokenV1.sol";
-import {ZkTokenV2} from "../../src/token/ZkTokenV2.sol";
+import {ZkTokenV1} from "../../src/governance/ZkTokenV1.sol";
+import {ZkTokenV2} from "../../src/governance/ZkTokenV2.sol";
 
 import {
   TransparentUpgradeableProxy,

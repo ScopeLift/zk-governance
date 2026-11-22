@@ -351,10 +351,10 @@
   },
   {
     "contractName": "l1-contracts/token/L1ZkToken",
-    "evmBytecodeHash": "0xb1d141e9ef356b1b0d4545685681d3eb6526221789021ad2d750d3392f40d2fc",
+    "evmBytecodeHash": "0xf33bf557153d0e703a62be77247acbf602ecf1fc7ceda0e406739cd4cb1877c0",
     "evmBytecodePath": "/l1-contracts/token/out/L1ZkToken.sol/L1ZkToken.json",
-    "evmDeployedBytecodeHash": "0x48ae77067b165a8fb8e2e111a11d19e3489603bfc13ab0b789e0dfaf52702e0d",
-    "evmDeployedBytecodeBlakeHash": "0xeb66a13bc1732b4db4a01759f79e2b0e3f2f9205751017dbfc327f746e8d0c5e",
+    "evmDeployedBytecodeHash": "0x8228bf2f322ac003b43deb7a6ea1df10d0310a68d154a8f61ae6a7032459c913",
+    "evmDeployedBytecodeBlakeHash": "0xabb931f8d7dc496f50fbb6b8060562e1f28b7c295d688da93282073d8c1d3567",
     "evmDeployedBytecodeLength": 17079,
     "zkBytecodeHash": null,
     "zkBytecodePath": null
@@ -441,30 +441,30 @@
   },
   {
     "contractName": "l1-contracts/token/ZkTokenV1",
-    "evmBytecodeHash": "0x80a1ce89bd90c7106284f931b837c4846e91a31da1aa9ae8229f7f6f663e2cb4",
+    "evmBytecodeHash": "0x56d0b09cd02d514542c9eecc3bbec2c8d2c93af1cc06f0c722be25406ecab129",
     "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV1.sol/ZkTokenV1.json",
-    "evmDeployedBytecodeHash": "0xb8fa9e50761e1a3dc07f45c111ef577b4a013e032ede358b6a5a512605cedbb3",
-    "evmDeployedBytecodeBlakeHash": "0x9926c3efe65b038d8b887b234f280e20484fef0d258587737778e71f293e86de",
+    "evmDeployedBytecodeHash": "0x45a78cba8695c42792c650291be8c14ce32576e307264438907712881cafaafe",
+    "evmDeployedBytecodeBlakeHash": "0x05eac41abd730e23bb4c48c4907eba1048c5f884fbfbd0d7773960ed5123f3ea",
     "evmDeployedBytecodeLength": 16497,
     "zkBytecodeHash": null,
     "zkBytecodePath": null
   },
   {
     "contractName": "l1-contracts/token/ZkTokenV2",
-    "evmBytecodeHash": "0xd0b599251e412dcddacc792ce6b347d298e867fc0a671c4238073db45d14239c",
+    "evmBytecodeHash": "0x2329841da105691ec6d65935450d46d7b4eb4939ea617cb6fb967ceef1b44bad",
     "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV2.sol/ZkTokenV2.json",
-    "evmDeployedBytecodeHash": "0x165f1f0c43a37c1362bbf65f274a93c822813fef94ae25fbc1804c56a2c306fa",
-    "evmDeployedBytecodeBlakeHash": "0x43c695ddfce86aa1608e560f3fc66db367a800ed70cdaa7560e7aa0659ab1794",
+    "evmDeployedBytecodeHash": "0x96bd73bb653cee68e29cc02c3e815b7c92d3b2a2e622a2cce5bd7e1c8785941f",
+    "evmDeployedBytecodeBlakeHash": "0x96c3a92499d5189194352bdad1f49ff7e23a1059175bfdcdf35bc22aa1d2b58b",
     "evmDeployedBytecodeLength": 17007,
     "zkBytecodeHash": null,
     "zkBytecodePath": null
   },
   {
     "contractName": "l1-contracts/token/ZkTokenV3",
-    "evmBytecodeHash": "0x8a8ac8549f1d6c3076a4f7e33fe6065c4bb6e2d3e89564281124e9fb817fec94",
+    "evmBytecodeHash": "0xefb35ff10ccc56b75a0e36e36010c5038ae5bbd59398271b978658fdfeec640c",
     "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV3.sol/ZkTokenV3.json",
-    "evmDeployedBytecodeHash": "0x9eed25e74685c140361feca4e5ecb5d0234c58fb44813462b68b93ca021d2e7d",
-    "evmDeployedBytecodeBlakeHash": "0xf6df408aa1396e54f97521fc7e21e684f541e8031e203cb5a794e671dc238ee3",
+    "evmDeployedBytecodeHash": "0x63bef0778892d84759741796b5271e47b0e94100749871d71384a9ebebcb1d73",
+    "evmDeployedBytecodeBlakeHash": "0xfc67ac5d8c0e9a3e5d939c995af45dad4cf2f7e69e3443b686d400d10829837b",
     "evmDeployedBytecodeLength": 17079,
     "zkBytecodeHash": null,
     "zkBytecodePath": null

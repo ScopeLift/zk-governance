@@ -4,7 +4,7 @@
 // 405a9fbfb828b508342f1ae5393b722dee60b0b6.
 pragma solidity 0.8.24;
 
-import {ZkTokenV1, Initializable} from "../../src/token/ZkTokenV1.sol";
+import {ZkTokenV1, Initializable} from "../../src/governance/ZkTokenV1.sol";
 import {ZkTokenTest} from "./utils/ZkTokenTest.sol";
 import {ZkTokenFakeV2ClockChange} from "./harnesses/ZkTokenFakeV2ClockChange.sol";
 import {IERC1271} from "openzeppelin-contracts-v4/interfaces/IERC1271.sol";
