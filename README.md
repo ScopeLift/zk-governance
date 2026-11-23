@@ -78,19 +78,52 @@ After a live deployment, retain the reviewed script revision and the public `run
 `l1-contracts/broadcast/<script>.s.sol/<chainId>/`. Dry-run records remain ignored.
 The Council/Veto deployment uses the Supermajority Governor and override timelock addresses from this step.
 
-#### Council Governor
+#### Council and Veto Governors
 
-The Ethereum Council Governor and its seat token use Solidity 0.8.30 and an L1-local `council-governance`
-submodule pinned to the same revision as the L2 Council build.
-From the repository root, initialize that dependency and its OpenZeppelin 5.4 submodule, build the release
-artifacts, and run the EVM tests.
+The Ethereum Council and Veto Governors use Solidity 0.8.30 and an L1-local `council-governance`
+submodule pinned to the same revision as the L2 Council build. Initialize that dependency and its
+OpenZeppelin 5.4 submodule and build the release artifacts from the repository root.
 
 ```sh
 git submodule update --init l1-contracts/council/lib/council-governance
 git -C l1-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
 yarn build:l1-council
-FOUNDRY_PROFILE=ci forge test --root l1-contracts/council
 ```
+
+The deployment integration tests load the L1 token and part 1 governor script artifacts so each project
+keeps its own Solidity and OpenZeppelin versions. Initialize the main L1 governance dependencies
+listed above, then build part 1 before running the Council suite.
+
+```sh
+FOUNDRY_PROFILE=governance forge build --root l1-contracts
+FOUNDRY_PROFILE=ci forge test --root l1-contracts/council \
+  --no-match-contract 'L1ProtocolUpgradeDeployment(Mainnet|Sepolia)Simulation'
+```
+
+Set `MAINNET_RPC_URL` and `SEPOLIA_RPC_URL` in the process environment and omit the test filter to run
+the pinned Ethereum fork suites as well. To run the Council and Veto unit tests without the part 1
+artifacts, use `--no-match-contract L1ProtocolUpgradeDeployment`.
+
+The Council deployment tooling comes from `l2-contracts/council/script` at `5c666cfff9df834c351d49c48026b10632bc11e2`.
+`DeployBase.sol`, `SupermajorityGovernorChecks.sol`, and `interfaces/IZkProtocolGovernor.sol` are verbatim copies.
+The L1 deployment script, configuration schema, and deployment checks account for the initialized L1 token proxy
+and the fresh Protocol Timelock.
+
+`L1GovernorsConfig.sol` and `L1ProtocolUpgradeGovernanceConfig.sol` hold provisional values pending
+issue #9. For each network, retain the public Foundry records from both governance scripts and the exact
+build artifacts used by each script. Generate the combined manifest from those records with:
+
+```sh
+python3 l1-contracts/scripts/governance/build-deployment-manifest.py \
+  --part1 "$PART_1_RUN_JSON" --part2 "$PART_2_RUN_JSON" \
+  --governance-out l1-contracts/governance/out --council-out l1-contracts/council/out
+```
+
+The manifest includes the L1 token proxy, all five governors, the four timelocks, the council seat
+token, and the deployment transactions. Each contract entry includes its fully qualified name,
+ABI-encoded constructor arguments, compiler version and settings, and source hashes. Archive
+the matching source revision and artifacts with the manifest so explorer verification can reproduce
+each build. Dry-run manifests are labeled separately from runs with successful receipts.
 
 ## L2 contracts
 

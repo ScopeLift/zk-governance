@@ -3,6 +3,7 @@
   allow_paths = ["../lib/forge-std"]
   auto_detect_remappings = false
   evm_version = "cancun"
+  fs_permissions = [{ access = "read", path = "../governance/out" }]
   libs = ["lib"]
   optimizer = true
   optimizer_runs = 10_000

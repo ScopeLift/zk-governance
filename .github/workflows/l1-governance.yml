@@ -70,4 +70,4 @@ jobs:
         working-directory: ./l1-contracts/council
         env:
           FOUNDRY_PROFILE: ci
-        run: forge test
+        run: forge test --no-match-contract 'L1ProtocolUpgradeDeployment(Mainnet|Sepolia)Simulation'
