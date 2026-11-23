@@ -4,8 +4,9 @@ pragma solidity 0.8.30;
 import {VmSafe} from "forge-std/Vm.sol";
 import {ZkProtocolUpgradeDeploymentConfig} from "./ZkProtocolUpgradeDeploymentConfig.sol";
 
-// Governor values from l2-contracts/council/script/configs/ZkProtocolUpgradeEraMainnetConfig.sol at
-// 5c666cfff9df834c351d49c48026b10632bc11e2. The Ethereum settings and authorities are pending #9.
+// L1 configuration using governor settings from
+// l2-contracts/council/script/configs/ZkProtocolUpgradeEraMainnetConfig.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2.
 abstract contract L1ProtocolUpgradeGovernanceConfig is ZkProtocolUpgradeDeploymentConfig {
   VmSafe private constant VM = VmSafe(address(uint160(uint256(keccak256("hevm cheat code")))));
   address internal immutable L1_ZK_TOKEN;

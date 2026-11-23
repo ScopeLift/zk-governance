@@ -105,25 +105,17 @@ the pinned Ethereum fork suites as well. To run the Council and Veto unit tests 
 artifacts, use `--no-match-contract L1ProtocolUpgradeDeployment`.
 
 The Council deployment tooling comes from `l2-contracts/council/script` at `5c666cfff9df834c351d49c48026b10632bc11e2`.
-`DeployBase.sol`, `SupermajorityGovernorChecks.sol`, and `interfaces/IZkProtocolGovernor.sol` are verbatim copies.
+`DeployBase.sol`, `SupermajorityGovernorChecks.sol`, and `interfaces/IZkProtocolGovernor.sol`
+match upstream apart from their provenance comments.
 The L1 deployment script, configuration schema, and deployment checks account for the initialized L1 token proxy
 and the fresh Protocol Timelock.
 
 `L1GovernorsConfig.sol` and `L1ProtocolUpgradeGovernanceConfig.sol` hold provisional values pending
-issue #9. For each network, retain the public Foundry records from both governance scripts and the exact
-build artifacts used by each script. Generate the combined manifest from those records with:
+issue #9.
 
-```sh
-python3 l1-contracts/scripts/governance/build-deployment-manifest.py \
-  --part1 "$PART_1_RUN_JSON" --part2 "$PART_2_RUN_JSON" \
-  --governance-out l1-contracts/governance/out --council-out l1-contracts/council/out
-```
-
-The manifest includes the L1 token proxy, all five governors, the four timelocks, the council seat
-token, and the deployment transactions. Each contract entry includes its fully qualified name,
-ABI-encoded constructor arguments, compiler version and settings, and source hashes. Archive
-the matching source revision and artifacts with the manifest so explorer verification can reproduce
-each build. Dry-run manifests are labeled separately from runs with successful receipts.
+For each network, retain the public Foundry broadcast records from both governance scripts, the
+matching compiler artifacts, and the exact source revision for explorer verification. Keep dry-run
+records separate from deployments with successful receipts.
 
 ## L2 contracts
 

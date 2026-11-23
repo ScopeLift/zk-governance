@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: MIT
+
+// Copied from l2-contracts/council/script/configs/ZkProtocolUpgradeDeploymentConfig.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// L1-specific changes are marked inline.
+
 pragma solidity ^0.8.24;
 
 // Deployment parameters for the L1 Council and Veto Governors and their timelock.
@@ -7,11 +12,12 @@ pragma solidity ^0.8.24;
 // not params: `DeployZkProtocolUpgradeGovernance` reads them from the environment.
 abstract contract ZkProtocolUpgradeDeploymentConfig {
   struct DeploymentParams {
+    // L1 uses the expected chain ID to reject deployment on the wrong network.
     uint256 chainId;
     // Existing contracts.
     // The initialized L1ZkToken proxy used by the Veto and Supermajority Governors.
     address zkToken;
-    // The timelock the Veto Governor queues and executes protocol upgrades through.
+    // L1 supplies a delay for the Protocol Timelock created by the deployment script.
     uint256 protocolTimelockMinDelay;
     // Administers the Council Governor, the Veto Governor and `CouncilERC20`.
     address governanceAdmin;

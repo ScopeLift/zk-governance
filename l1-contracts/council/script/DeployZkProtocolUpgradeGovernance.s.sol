@@ -1,8 +1,14 @@
 // SPDX-License-Identifier: MIT
+
+// Copied from l2-contracts/council/script/DeployZkProtocolUpgradeGovernance.s.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// L1-specific changes are marked inline.
+
 pragma solidity 0.8.30;
 
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+// L1 uses these imports to validate the token proxy.
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {IERC6372} from "@openzeppelin/contracts/interfaces/IERC6372.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
@@ -34,6 +40,7 @@ import {ZkProtocolUpgradeGovernanceChecks} from "script/ZkProtocolUpgradeGoverna
 //   Governor at it and transfers the admin role.
 // - `CouncilERC20` is owned by the deployer only while seats are minted.
 abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernanceChecks {
+  // L1 exposes the Protocol Timelock created by this script.
   TimelockController public protocolTimelock;
   CouncilERC20 public councilToken;
   ZkProtocolUpgradeCouncilGovernor public councilGovernor;
@@ -50,6 +57,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     (, address _deployer,) = vm.readCallers();
     vm.stopBroadcast();
     address _supermajorityGovernorDeployerAccount = _supermajorityGovernorDeployer(_deployer);
+    // L1 checks the deployer against the configured governance authorities.
     _validateDeployer(_params, _deployer);
     _logDeploymentParams(_params, _deployment, _supermajorityGovernorDeployerAccount);
 
@@ -64,6 +72,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     );
 
     vm.startBroadcast();
+    // L1 deploys the timelock and temporarily assigns its admin role to the deployer.
     _log("Deploying the Protocol Timelock with temporary deployer administration");
     // BROADCAST: deploy the fresh Protocol Timelock.
     protocolTimelock =
@@ -71,6 +80,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     _deployment.protocolTimelock = protocolTimelock;
     _deployCouncilToken(_params, _deployer);
     _deployCouncilAndVetoGovernors(_params, _deployment, _deployer);
+    // L1 can assign timelock roles once the Veto Governor has an address.
     _configureProtocolTimelock(_deployer);
     vm.stopBroadcast();
 
@@ -79,6 +89,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     _deployment.vetoGovernor = vetoGovernor;
     _validateDeployment(_params, _deployment, _deployer, _supermajorityGovernorDeployerAccount);
 
+    // L1 reports the newly deployed Protocol Timelock address.
     _log(string.concat("Protocol Timelock: ", vm.toString(address(protocolTimelock))));
     _log(string.concat("CouncilERC20 (COUNCIL_TOKEN): ", vm.toString(address(councilToken))));
     _log(string.concat("ZkProtocolUpgradeCouncilGovernor (COUNCIL_GOVERNOR): ", vm.toString(address(councilGovernor))));
@@ -87,6 +98,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
 
   function check() public view virtual {
     address _deployer = vm.envAddress("DEPLOYER");
+    // L1 reruns the configuration and deployer checks when verifying an existing deployment.
     DeploymentParams memory _params = _deploymentParams();
     _validateDeploymentParams(_params);
     _validateDeployer(_params, _deployer);
@@ -114,10 +126,12 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
   // Rejects params that the deployment itself would accept but that leave the governance unusable. Mistakes that make
   // a deployment call revert, such as a duplicate or zero council member, already fail the simulation.
   function _validateDeploymentParams(DeploymentParams memory _params) internal view {
+    // L1 rejects execution on a chain other than the configured Ethereum network.
     if (_params.chainId != block.chainid) {
       revert("DeployZkProtocolUpgradeGovernance: wrong chain for the selected configuration");
     }
     _validateSupermajorityGovernorParams(_params);
+    // L1 checks the token proxy implementation, token name, and timestamp clock.
     address _implementation = address(uint160(uint256(vm.load(_params.zkToken, ERC1967Utils.IMPLEMENTATION_SLOT))));
     if (
       _implementation.code.length == 0 || !_eq(IERC20Metadata(_params.zkToken).name(), "ZKsync")
@@ -142,6 +156,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     }
   }
 
+  // L1 rejects a deployer who is also the governance admin, veto guardian, or a council member.
   function _validateDeployer(DeploymentParams memory _params, address _deployer) internal pure {
     if (_params.governanceAdmin == _deployer || _params.vetoGovernorVetoGuardian == _deployer) {
       revert("DeployZkProtocolUpgradeGovernance: the deployer cannot be the governance admin or veto guardian");
@@ -160,6 +175,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
   ) internal view {
     _log("Deploying the protocol upgrade council governance with:");
     _log(string.concat("  zkToken:               ", vm.toString(_params.zkToken)));
+    // L1 logs the configured delay before the Protocol Timelock exists.
     _log(string.concat("  protocol timelock delay: ", vm.toString(_params.protocolTimelockMinDelay)));
     _log(string.concat("  governanceAdmin:       ", vm.toString(_params.governanceAdmin)));
     _log(string.concat("  supermajorityGovernor: ", vm.toString(_deployment.supermajorityGovernor)));
@@ -230,6 +246,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
         votingPeriodExtensionThresholdPct: _params.vetoGovernorVotingPeriodExtensionThresholdPct,
         // The veto threshold is set in votes; the governor accepts only a zero fraction.
         vetoThresholdNumerator: 0,
+        // L1 wires the Veto Governor to the timelock created in this run.
         timelock: _deployment.protocolTimelock,
         governorAdmin: _params.governanceAdmin,
         council: address(councilGovernor)
@@ -248,6 +265,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     councilGovernor.transferOwnership(_params.governanceAdmin);
   }
 
+  // L1 grants the Veto Governor its roles and renounces the deployer's temporary timelock administration.
   function _configureProtocolTimelock(address _deployer) internal {
     _log("Granting proposer role to the Veto Governor");
     // BROADCAST: grant the Veto Governor the proposer role.

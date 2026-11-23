@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: MIT
+
+// Copied from l2-contracts/council/script/ZkProtocolUpgradeGovernanceChecks.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// L1-specific changes are marked inline.
+
 pragma solidity 0.8.30;
 
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
@@ -15,6 +20,7 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
     CouncilERC20 councilToken;
     ZkProtocolUpgradeCouncilGovernor councilGovernor;
     ZkProtocolUpgradeVetoGovernor vetoGovernor;
+    // L1 records the Protocol Timelock as a deployment output.
     TimelockController protocolTimelock;
     // From `DeployL1Governors`. The override timelock is an OpenZeppelin v4 `TimelockController`, read
     // through the v5 type, whose ABI matches for the functions used here; its admin role is `TIMELOCK_ADMIN_ROLE`.
@@ -29,6 +35,7 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
       councilToken: CouncilERC20(vm.envAddress("COUNCIL_TOKEN")),
       councilGovernor: ZkProtocolUpgradeCouncilGovernor(payable(vm.envAddress("COUNCIL_GOVERNOR"))),
       vetoGovernor: ZkProtocolUpgradeVetoGovernor(payable(vm.envAddress("VETO_GOVERNOR"))),
+      // L1 reads the deployed Protocol Timelock address for verification.
       protocolTimelock: TimelockController(payable(vm.envAddress("PROTOCOL_TIMELOCK"))),
       supermajorityGovernor: vm.envAddress("SUPERMAJORITY_GOVERNOR"),
       overrideTimelock: TimelockController(payable(vm.envAddress("OVERRIDE_TIMELOCK")))
@@ -46,6 +53,7 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
     _validateCouncilToken(_params, _deployment);
     _validateCouncilGovernor(_params, _deployment);
     _validateVetoGovernor(_params, _deployment, _deployer);
+    // L1 verifies the new timelock and the role handoff.
     _validateProtocolTimelock(_params, _deployment, _deployer);
     _validateSupermajorityGovernorDeployment(
       _params,
@@ -139,6 +147,7 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
     if (_governor.COUNCIL() != address(_deployment.councilGovernor)) {
       revert("ZkProtocolUpgradeGovernanceChecks: veto governor council is not the Council Governor");
     }
+    // L1 checks that the Veto Governor points to the timelock from this deployment.
     if (_governor.timelock() != address(_deployment.protocolTimelock)) {
       revert("ZkProtocolUpgradeGovernanceChecks: veto governor timelock is not the Protocol Timelock");
     }
@@ -177,6 +186,7 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
     }
   }
 
+  // L1 checks the delay, self-administration, Veto Governor roles, and deployer role cleanup.
   function _validateProtocolTimelock(DeploymentParams memory _params, Deployment memory _deployment, address _deployer)
     internal
     view

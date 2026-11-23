@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MIT
+
+// Copied from l2-contracts/council/script/interfaces/IZkProtocolGovernor.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2.
+
 pragma solidity ^0.8.24;
 
 // The parts of `ZkProtocolGovernor` the checks read. `DeploySupermajorityGovernor` deploys it as the Supermajority

@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: MIT
+
+// L1 integration suite reusing cases from
+// l2-contracts/council/test/DeployZkProtocolUpgradeGovernance.t.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2. Exercises the L1 token, governor deployments, and fresh Protocol Timelock.
+
 pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";

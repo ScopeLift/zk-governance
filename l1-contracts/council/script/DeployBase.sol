@@ -1,4 +1,8 @@
 // SPDX-License-Identifier: MIT
+
+// Copied from l2-contracts/council/script/DeployBase.sol at commit
+// 5c666cfff9df834c351d49c48026b10632bc11e2.
+
 pragma solidity ^0.8.24;
 
 import {Script, console2} from "forge-std/Script.sol";
