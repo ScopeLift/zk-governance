@@ -63,7 +63,7 @@ jobs:
         env:
           FOUNDRY_PROFILE: governance
         # Pinned fork simulations require archive RPC endpoints.
-        run: forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
+        run: forge test --no-match-contract 'L1(ZkToken|Governors)Deployment(Mainnet|Sepolia)Simulation'
 
       - name: Run L1 Council Governor tests (EVM)
         timeout-minutes: 15
