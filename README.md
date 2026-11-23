@@ -51,6 +51,17 @@ The hash registry reads the size-checked governance release artifacts in `l1-con
 To rebuild the full registry, put Foundry-ZKsync on `PATH` and set `L1_GOVERNANCE_FORGE` to the absolute path
 of the standard Forge binary before running `yarn calculate-hashes:rebuild-and-fix`.
 
+#### Council Governor
+
+The Ethereum Council Governor and its seat token use Solidity 0.8.30 and the council-governance pin shared with Era.
+From the repository root, initialize that dependency and its OpenZeppelin 5.4 submodule, then run the EVM tests.
+
+```sh
+git submodule update --init l2-contracts/council/lib/council-governance
+git -C l2-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
+FOUNDRY_PROFILE=ci forge test --root l1-contracts/council
+```
+
 ## L2 contracts
 
 ### Development

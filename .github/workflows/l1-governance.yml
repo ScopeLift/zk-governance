@@ -8,6 +8,7 @@ on:
       - ".gitmodules"
       - "l1-contracts/foundry.toml"
       - "l1-contracts/remappings.txt"
+      - "l1-contracts/council/**"
       - "l1-contracts/src/governance/**"
       - "l1-contracts/test/governance/**"
       - "l1-contracts/scripts/governance/**"
@@ -16,6 +17,7 @@ on:
       - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
+      - "l2-contracts/council/lib/council-governance"
   push:
     branches:
       - master
@@ -24,6 +26,7 @@ on:
       - ".gitmodules"
       - "l1-contracts/foundry.toml"
       - "l1-contracts/remappings.txt"
+      - "l1-contracts/council/**"
       - "l1-contracts/src/governance/**"
       - "l1-contracts/test/governance/**"
       - "l1-contracts/scripts/governance/**"
@@ -32,6 +35,7 @@ on:
       - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
+      - "l2-contracts/council/lib/council-governance"
 
 jobs:
   l1-governance-test:
@@ -45,7 +49,9 @@ jobs:
         run: |
           git submodule update --init \
             l2-contracts/lib/openzeppelin-contracts \
-            l2-contracts/lib/openzeppelin-contracts-upgradeable
+            l2-contracts/lib/openzeppelin-contracts-upgradeable \
+            l2-contracts/council/lib/council-governance
+          git -C l2-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
 
       - name: Install standard Foundry
         timeout-minutes: 5
@@ -60,3 +66,10 @@ jobs:
           FOUNDRY_PROFILE: governance
         # Pinned fork simulations require archive RPC endpoints.
         run: forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
+
+      - name: Run L1 Council Governor tests (EVM)
+        timeout-minutes: 15
+        working-directory: ./l1-contracts/council
+        env:
+          FOUNDRY_PROFILE: ci
+        run: forge test
