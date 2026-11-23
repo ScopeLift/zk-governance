@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {DeployL1ZkToken} from "../../../scripts/token/DeployL1ZkToken.s.sol";
+import {DeployL1ZkToken} from "../../../scripts/governance/DeployL1ZkToken.s.sol";
 
 contract DeployL1ZkTokenLocalTestConfig is DeployL1ZkToken {
     uint256 internal immutable CHAIN_ID;

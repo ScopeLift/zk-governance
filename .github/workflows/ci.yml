@@ -1,7 +1,7 @@
 name: ci
 
-# The jobs that aren't specific to one l2-contracts project: the l1-contracts tests and the bytecode hash check, which
-# builds both l1-contracts and l2-contracts. The l2-contracts and council projects have their own workflows.
+# Root L1 tests and the shared bytecode hash check. The L1 token and governor tests, Era tests, and Era council
+# tests have their own workflows.
 on:
   workflow_dispatch:
   pull_request:
@@ -44,13 +44,6 @@ jobs:
         timeout-minutes: 15
         run: forge test
 
-      - name: Run L1 token tests
-        timeout-minutes: 15
-        env:
-          FOUNDRY_PROFILE: token
-        # Pinned fork simulations require archive RPC endpoints.
-        run: forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
-
   hashes:
     # Rebuild the release artifacts, recompute every contract's
     # bytecode hash, and fail the build if AllContractsHashes.json doesn't
@@ -82,13 +75,6 @@ jobs:
         working-directory: ./l1-contracts
         run: forge install && forge build
 
-      - name: Build L1 token release artifacts
-        timeout-minutes: 15
-        working-directory: ./l1-contracts
-        env:
-          FOUNDRY_PROFILE: token
-        run: forge build src/governance --out token/out --cache-path token/cache/release
-
       - name: Install l2-contracts dependencies
         timeout-minutes: 10
         working-directory: ./l2-contracts
@@ -98,6 +84,16 @@ jobs:
       - name: Build l2-contracts (EVM + zkSync)
         timeout-minutes: 30
         run: npm run build:l2
+
+      - name: Install standard Foundry for L1 governance
+        timeout-minutes: 5
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Build L1 governance release artifacts (EVM)
+        timeout-minutes: 15
+        run: yarn build:l1-governance
 
       - name: Install root deps
         timeout-minutes: 10

@@ -16,8 +16,8 @@
     "@openzeppelin/contracts-upgradeable/=lib/openzeppelin-contracts-upgradeable/contracts/",
     "@openzeppelin/foundry-upgrades/=lib/openzeppelin-foundry-upgrades/src/",
   ]
-  # The token profile supplies its own OpenZeppelin v4 remappings.
-  skip = ["**/src/governance/**", "**/test/token/**", "**/scripts/token/**"]
+  # The governance profile supplies its own OpenZeppelin v4 remappings.
+  skip = ["**/src/governance/**", "**/test/governance/**", "**/scripts/governance/**"]
   solc_version = "0.8.24"
   verbosity = 3
 
@@ -31,20 +31,26 @@
   # Speed up compilation and tests during development.
   optimizer = false
 
-[profile.token]
+[profile.governance]
   src = "src/governance"
-  test = "test/token"
-  script = "scripts/token"
-  out = "token/test/out"
-  cache_path = "token/cache/test"
+  test = "test/governance"
+  script = "scripts/governance"
+  out = "governance/out"
+  cache_path = "governance/cache"
   skip = []
+  fs_permissions = [{ access = "read", path = "./governance/out" }]
   allow_paths = ["../l2-contracts"]
+  auto_detect_remappings = false
+  libs = []
+  optimizer_runs = 200
   fuzz = { runs = 2500 }
   # Omit the metadata hash to keep release bytecode stable across checkout paths.
   bytecode_hash = "none"
   remappings = [
     "openzeppelin-contracts-v4/=../l2-contracts/lib/openzeppelin-contracts/contracts/",
     "openzeppelin-contracts-upgradeable-v4/=../l2-contracts/lib/openzeppelin-contracts-upgradeable/contracts/",
+    "forge-std/=lib/forge-std/src/",
+    "@l1-test-utils/=test/utils/",
   ]
 
 [fmt]

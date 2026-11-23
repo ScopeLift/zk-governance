@@ -11,9 +11,9 @@ import {
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 import {L1ZkToken} from "../../src/governance/L1ZkToken.sol";
-import {DeployL1ZkToken} from "../../scripts/token/DeployL1ZkToken.s.sol";
-import {DeployL1ZkTokenMainnet} from "../../scripts/token/DeployL1ZkTokenMainnet.s.sol";
-import {DeployL1ZkTokenSepolia} from "../../scripts/token/DeployL1ZkTokenSepolia.s.sol";
+import {DeployL1ZkToken} from "../../scripts/governance/DeployL1ZkToken.s.sol";
+import {DeployL1ZkTokenMainnet} from "../../scripts/governance/DeployL1ZkTokenMainnet.s.sol";
+import {DeployL1ZkTokenSepolia} from "../../scripts/governance/DeployL1ZkTokenSepolia.s.sol";
 import {DeployL1ZkTokenLocalTestConfig} from "./helpers/DeployL1ZkTokenLocalTestConfig.sol";
 import {DeployL1ZkTokenMainnetSimulationConfig} from "./helpers/DeployL1ZkTokenMainnetSimulationConfig.sol";
 import {DeployL1ZkTokenSepoliaSimulationConfig} from "./helpers/DeployL1ZkTokenSepoliaSimulationConfig.sol";

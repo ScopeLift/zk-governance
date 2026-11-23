@@ -230,6 +230,176 @@
     "zkBytecodePath": null
   },
   {
+    "contractName": "l1-contracts/governance/AddressUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/AddressUpgradeable.sol/AddressUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/CountersUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/CountersUpgradeable.sol/CountersUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ECDSA",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ECDSA.sol/ECDSA.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ECDSAUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ECDSAUpgradeable.sol/ECDSAUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ERC20Upgradeable",
+    "evmBytecodeHash": "0x52005a0330f961d191efa320d0e2203f004e433a655310e6149245ef900513ff",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ERC20Upgradeable.sol/ERC20Upgradeable.json",
+    "evmDeployedBytecodeHash": "0x8d4216d91b736ee499517a6dd490a1752616d021ab9de2043791c129f5b532d8",
+    "evmDeployedBytecodeBlakeHash": "0x52f8fa12cf06919c09c9f6df572a85c8de93f25b1165eca110640984ada18d5e",
+    "evmDeployedBytecodeLength": 2062,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/L1ZkToken",
+    "evmBytecodeHash": "0xbe6ad12e801b840a55dcd09c4b1332abe718619992d49d36507bffb6d5fee120",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/L1ZkToken.sol/L1ZkToken.json",
+    "evmDeployedBytecodeHash": "0xd487a53418fefa08491706d76d2337cf4e18f097f7b2684153bab048ef32e392",
+    "evmDeployedBytecodeBlakeHash": "0x35b36c31064ecf683f5f4b25620ffe20697b0d49bdba09e2956e62063336d682",
+    "evmDeployedBytecodeLength": 13132,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/Math",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/Math.sol/Math.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/MathUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/MathUpgradeable.sol/MathUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/SafeCastUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/SafeCastUpgradeable.sol/SafeCastUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/SignatureChecker",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/SignatureChecker.sol/SignatureChecker.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/SignedMath",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/SignedMath.sol/SignedMath.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/SignedMathUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/SignedMathUpgradeable.sol/SignedMathUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/Strings",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/Strings.sol/Strings.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/StringsUpgradeable",
+    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/StringsUpgradeable.sol/StringsUpgradeable.json",
+    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
+    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
+    "evmDeployedBytecodeLength": 44,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ZkTokenV1",
+    "evmBytecodeHash": "0xe38827562d2d4111284f60ccb5f65bb1d2180b96bbc2775c937a6283b9c5bf2b",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ZkTokenV1.sol/ZkTokenV1.json",
+    "evmDeployedBytecodeHash": "0x6d49ed3e3dbca5e088e2b67d2a34e64e1cec2293ff388a3d7a03973076487966",
+    "evmDeployedBytecodeBlakeHash": "0x55db99356a2873df0502c36945ac629a955a6a4156820fdc0ed9db79ff07d208",
+    "evmDeployedBytecodeLength": 12358,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ZkTokenV2",
+    "evmBytecodeHash": "0x294ecbe34afcff3f6eb802221be05c325b35a496a8c3ca7646547f8ae803a673",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ZkTokenV2.sol/ZkTokenV2.json",
+    "evmDeployedBytecodeHash": "0x09f8dfefd326294021e9a8b2f8f3c96fb29be878771323dc8a1cd1ccfbaf0048",
+    "evmDeployedBytecodeBlakeHash": "0x16bd55775f018d45945bf7c268c9b5e88bfb7522a06d7502ea75f67f24354022",
+    "evmDeployedBytecodeLength": 12636,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
+    "contractName": "l1-contracts/governance/ZkTokenV3",
+    "evmBytecodeHash": "0x58fa3721c3fd9afeaf1c2a8318b522c9091dae2610f59f98e4f918833e6eefdf",
+    "evmBytecodePath": "/l1-contracts/governance/out/release/ZkTokenV3.sol/ZkTokenV3.json",
+    "evmDeployedBytecodeHash": "0x53ebac61bee8073954081ed5f6b826b5bda9598eea3233071e1cd7d22e68a369",
+    "evmDeployedBytecodeBlakeHash": "0x26b3b5bc34261ca4fb89f4a21de97ea9090c24781839dc71d7f7d6ca12e2f2a7",
+    "evmDeployedBytecodeLength": 12729,
+    "zkBytecodeHash": null,
+    "zkBytecodePath": null
+  },
+  {
     "contractName": "l1-contracts/safeconsole",
     "evmBytecodeHash": "0xd581ba296c9f66e12906b94f6e553a687078d9ba7259dc5c648dfbe6d6dd8819",
     "evmBytecodePath": "/l1-contracts/out/safeconsole.sol/safeconsole.json",
@@ -296,176 +466,6 @@
     "evmDeployedBytecodeHash": "0xc5ebe2e616bec8bb12dbbfb89f24bd33f3d0f861462327018a0f615b7b89b10a",
     "evmDeployedBytecodeBlakeHash": "0x2f57879aa827e383d94cd03d230395f42f8421688dc0b01f8b31f6e10ae480a9",
     "evmDeployedBytecodeLength": 85,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/AddressUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/AddressUpgradeable.sol/AddressUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/CountersUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/CountersUpgradeable.sol/CountersUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ECDSA",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/ECDSA.sol/ECDSA.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ECDSAUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/ECDSAUpgradeable.sol/ECDSAUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ERC20Upgradeable",
-    "evmBytecodeHash": "0xc62f04aab1a5f224e6e4c17d7b75996c2e825ff0b94261ed37f5d0c2966ac175",
-    "evmBytecodePath": "/l1-contracts/token/out/ERC20Upgradeable.sol/ERC20Upgradeable.json",
-    "evmDeployedBytecodeHash": "0xa08f7324aefad28b225076ec181be000a8db65edb7eb4949667167253398fffe",
-    "evmDeployedBytecodeBlakeHash": "0x021be97bf5c29449ae9f2fad43b814a10a8e561babf4279f2530d89836240e32",
-    "evmDeployedBytecodeLength": 2774,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/L1ZkToken",
-    "evmBytecodeHash": "0xa8bc7cc21456c40161b775552c6359d86d2d9f961ff82fe9daf7908b353d84c4",
-    "evmBytecodePath": "/l1-contracts/token/out/L1ZkToken.sol/L1ZkToken.json",
-    "evmDeployedBytecodeHash": "0x0fd32f4238dcd0215becd9e25077d1b3d48d2128d1b797dafee657a2e1e4d72c",
-    "evmDeployedBytecodeBlakeHash": "0xec84ab7e349df4a4e3397f0e247cabc9df14a4522ddeca57f0feea29b9e306fc",
-    "evmDeployedBytecodeLength": 17961,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/Math",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/Math.sol/Math.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/MathUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/MathUpgradeable.sol/MathUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/SafeCastUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/SafeCastUpgradeable.sol/SafeCastUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/SignatureChecker",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/SignatureChecker.sol/SignatureChecker.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/SignedMath",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/SignedMath.sol/SignedMath.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/SignedMathUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/SignedMathUpgradeable.sol/SignedMathUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/Strings",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/Strings.sol/Strings.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/StringsUpgradeable",
-    "evmBytecodeHash": "0xf45af6232fedaeaa9af7329d4cc6bd7975a0daf4b68e7ba934c14b2e94712017",
-    "evmBytecodePath": "/l1-contracts/token/out/StringsUpgradeable.sol/StringsUpgradeable.json",
-    "evmDeployedBytecodeHash": "0x643e5e1e9ff6dcf4f4d389c2471774c9d809d1a529ef51a34d9bd7b0beb86487",
-    "evmDeployedBytecodeBlakeHash": "0x64d254cd2698709d6941c9d7a02bd57501134b9cfe1235b253c466716142309c",
-    "evmDeployedBytecodeLength": 44,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ZkTokenV1",
-    "evmBytecodeHash": "0x8d1fd886ac10e537c32e55f48f02804ecb9a989171076200916b7907c8fe02c8",
-    "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV1.sol/ZkTokenV1.json",
-    "evmDeployedBytecodeHash": "0xce5342dc2aaa6339510825e6d83b7d0bdff0901326c3ea6aa80b839f7df7f7fc",
-    "evmDeployedBytecodeBlakeHash": "0x5fff6518201ffb87c4b25f1199ea2d812d465ef5cee2047e5a0ecd4065fac45d",
-    "evmDeployedBytecodeLength": 16456,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ZkTokenV2",
-    "evmBytecodeHash": "0xa706b23b2c452b2bf03a4d2125e4c8d18e6a709031b69e60f8c003740c423026",
-    "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV2.sol/ZkTokenV2.json",
-    "evmDeployedBytecodeHash": "0x45a7fd13ad051c74fbe3e7fc38a29e6db46d3fe22bb62a16959c794a6709f116",
-    "evmDeployedBytecodeBlakeHash": "0x9ccef4f8c921fdc6c3cb9469fb4589535b6d4f576ce51c4399a4fb3439b18a7d",
-    "evmDeployedBytecodeLength": 16966,
-    "zkBytecodeHash": null,
-    "zkBytecodePath": null
-  },
-  {
-    "contractName": "l1-contracts/token/ZkTokenV3",
-    "evmBytecodeHash": "0xd01d407adb16897d08c1fb9b66ed47fa3a498203f3767fbca4db3a0397a21450",
-    "evmBytecodePath": "/l1-contracts/token/out/ZkTokenV3.sol/ZkTokenV3.json",
-    "evmDeployedBytecodeHash": "0x1340bd92672adfab044f616570d2141ff11499cfe323588233706f1b62b65a94",
-    "evmDeployedBytecodeBlakeHash": "0xabf8f6e5960479ac91ffd4df63abc2d2ce58e53054d1a18496727fc4e63c0af8",
-    "evmDeployedBytecodeLength": 17038,
     "zkBytecodeHash": null,
     "zkBytecodePath": null
   },

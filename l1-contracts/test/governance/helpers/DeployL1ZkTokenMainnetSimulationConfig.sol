@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {DeployL1ZkTokenSepolia} from "../../../scripts/token/DeployL1ZkTokenSepolia.s.sol";
+import {DeployL1ZkTokenMainnet} from "../../../scripts/governance/DeployL1ZkTokenMainnet.s.sol";
 import {SIMULATION_TOKEN_ADMIN, SIMULATION_PROXY_UPGRADE_OWNER} from "./L1ZkTokenSimulationAddresses.sol";
 
-contract DeployL1ZkTokenSepoliaSimulationConfig is DeployL1ZkTokenSepolia {
+contract DeployL1ZkTokenMainnetSimulationConfig is DeployL1ZkTokenMainnet {
     function run() public override {
-        DeployL1ZkTokenSepolia.run();
+        DeployL1ZkTokenMainnet.run();
     }
 
     function _getDeploymentParams() internal pure override returns (DeploymentParams memory _params) {

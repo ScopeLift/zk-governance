@@ -39,18 +39,20 @@ jobs:
         working-directory: ./l1-contracts
         run: forge install && forge build
 
-      - name: Build L1 token release artifacts
-        working-directory: ./l1-contracts
-        env:
-          FOUNDRY_PROFILE: token
-        run: forge build src/governance --out token/out --cache-path token/cache/release
-
       - name: Install l2-contracts dependencies
         working-directory: ./l2-contracts
         run: forge install && npm install
 
       - name: Build l2-contracts (EVM + zkSync)
         run: npm run build:l2
+
+      - name: Install standard Foundry for L1 governance
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Build L1 governance release artifacts (EVM)
+        run: yarn build:l1-governance
 
       - name: Install root deps
         run: yarn install --frozen-lockfile

@@ -19,15 +19,15 @@ any transaction. Choose and review the public addresses before replacing these c
 
 | Network | Chain ID | Configuration | Pinned simulation block |
 | --- | --- | --- | --- |
-| Ethereum Mainnet | 1 | `scripts/token/DeployL1ZkTokenMainnet.s.sol` | 26,284,066 |
-| Ethereum Sepolia | 11155111 | `scripts/token/DeployL1ZkTokenSepolia.s.sol` | 12,005,134 |
+| Ethereum Mainnet | 1 | `scripts/governance/DeployL1ZkTokenMainnet.s.sol` | 26,284,066 |
+| Ethereum Sepolia | 11155111 | `scripts/governance/DeployL1ZkTokenSepolia.s.sol` | 12,005,134 |
 
 The token administrator controls token role assignments. The proxy upgrade owner controls
 `ProxyAdmin`, including upgrades and ownership transfers. Neither account receives an
 operational minter or burner grant from deployment. Granting bridge/minter permissions and
 transferring the temporary token administration are separate post-deployment actions.
 
-The abstract `scripts/token/DeployL1ZkToken.s.sol` owns validation, deployment, and logging; each
+The abstract `scripts/governance/DeployL1ZkToken.s.sol` owns validation, deployment, and logging; each
 network concrete supplies only its configuration. The deployer is supplied through Foundry's
 CLI. No signing material is read by these scripts.
 
@@ -40,10 +40,10 @@ may require archive access as the pinned blocks age.
 
 ```sh
 # All tests that do not need a network endpoint (also the CI command).
-FOUNDRY_PROFILE=token forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
+FOUNDRY_PROFILE=governance forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
 
 # Both pinned fork suites. All state changes happen only in the local test EVM.
-FOUNDRY_PROFILE=token forge test --match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation' -vvv
+FOUNDRY_PROFILE=governance forge test --match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation' -vvv
 ```
 
 The shared integration suite runs locally and on both forks. It checks proxy slots,
@@ -64,12 +64,12 @@ Tests do not verify broadcast tagging. Also run `forge script` and inspect its p
 transaction artifact. While production owners are undecided, use the simulation config:
 
 ```sh
-FOUNDRY_PROFILE=token forge script test/token/helpers/DeployL1ZkTokenSepoliaSimulationConfig.sol:DeployL1ZkTokenSepoliaSimulationConfig \
+FOUNDRY_PROFILE=governance forge script test/governance/helpers/DeployL1ZkTokenSepoliaSimulationConfig.sol:DeployL1ZkTokenSepoliaSimulationConfig \
   --rpc-url sepolia --fork-block-number 12005134 \
   --sender 0x1804c8AB1F12E6bbf3894d4083f33e07309d1f38 -vv
 ```
 
-For Mainnet, use `test/token/helpers/DeployL1ZkTokenMainnetSimulationConfig.sol:DeployL1ZkTokenMainnetSimulationConfig`,
+For Mainnet, use `test/governance/helpers/DeployL1ZkTokenMainnetSimulationConfig.sol:DeployL1ZkTokenMainnetSimulationConfig`,
 RPC alias `mainnet`, and block `26284066`. These commands omit `--broadcast`. Never broadcast a
 simulation configuration. Artifacts are named for the simulation helper file, for example
 `broadcast/DeployL1ZkTokenSepoliaSimulationConfig.sol/11155111/dry-run/run-latest.json`.
@@ -77,7 +77,7 @@ simulation configuration. Artifacts are named for the simulation helper file, fo
 Once actual public owners have been configured, simulate the production concrete:
 
 ```sh
-FOUNDRY_PROFILE=token forge script scripts/token/DeployL1ZkTokenSepolia.s.sol:DeployL1ZkTokenSepolia \
+FOUNDRY_PROFILE=governance forge script scripts/governance/DeployL1ZkTokenSepolia.s.sol:DeployL1ZkTokenSepolia \
   --rpc-url sepolia --sender "$DEPLOYER_ADDRESS" -vv
 ```
 
@@ -105,11 +105,11 @@ real deployment:
    the chain, deployed addresses, constructor arguments, initializer calldata, transaction
    hashes, and receipts. The proxy's `additionalContracts` entry records its internally
    created `ProxyAdmin`; that contract shares the proxy's creation transaction hash.
-2. The matching `token/test/out/L1ZkToken.sol/L1ZkToken.json`,
-   `token/test/out/TransparentUpgradeableProxy.sol/TransparentUpgradeableProxy.json`, and
-   `token/test/out/ProxyAdmin.sol/ProxyAdmin.json`. Their metadata records the compiler version,
+2. The matching `governance/out/L1ZkToken.sol/L1ZkToken.json`,
+   `governance/out/TransparentUpgradeableProxy.sol/TransparentUpgradeableProxy.json`, and
+   `governance/out/ProxyAdmin.sol/ProxyAdmin.json`. Their metadata records the compiler version,
    settings, compilation targets, and source content hashes. Copy these into the retained
-   deployment record before rebuilding or cleaning, because `token/test/out/` is ignored and replaceable.
+   deployment record before rebuilding or cleaning, because `governance/out/` is ignored and replaceable.
 3. The concrete deployment configuration and exact source revision, including dependency
    revisions. The broadcast's `commit` field alone does not capture uncommitted changes;
    retain the exact source snapshot if the deployed build includes any.
@@ -122,7 +122,7 @@ and source revision.
 This issue authorizes local simulations only. A later, separately authorized deployment
 should use an encrypted keystore (`--account`) or hardware wallet (`--ledger`), review the
 dry run first, and retain the records above. Check that both mined receipts succeeded and
-match the recorded transactions. Never use the sensitive artifacts under `token/cache/test/` as
+match the recorded transactions. Never use the sensitive artifacts under `governance/cache/` as
 deployment records. Saved artifacts do not independently prove current on-chain state.
 
 ## Explorer verification and post-deployment checks
@@ -139,11 +139,11 @@ PROXY_ADMIN_ADDRESS=$(jq -r '.transactions[].additionalContracts[]? |
 PROXY_UPGRADE_OWNER=$(jq -r '.transactions[] |
   select(.contractName == "TransparentUpgradeableProxy") | .arguments[1]' "$BROADCAST_ARTIFACT")
 
-FOUNDRY_PROFILE=token forge verify-contract \
+FOUNDRY_PROFILE=governance forge verify-contract \
   "$PROXY_ADMIN_ADDRESS" \
   lib/openzeppelin-contracts/contracts/proxy/transparent/ProxyAdmin.sol:ProxyAdmin \
   --chain-id "$(jq -r '.chain' "$BROADCAST_ARTIFACT")" \
-  --compiler-version "$(jq -r '.metadata.compiler.version' token/test/out/ProxyAdmin.sol/ProxyAdmin.json)" \
+  --compiler-version "$(jq -r '.metadata.compiler.version' governance/out/ProxyAdmin.sol/ProxyAdmin.json)" \
   --constructor-args "$(cast abi-encode 'constructor(address)' "$PROXY_UPGRADE_OWNER")" \
   --watch
 ```

@@ -1,0 +1,62 @@
+name: l1-governance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/l1-governance.yml"
+      - ".gitmodules"
+      - "l1-contracts/foundry.toml"
+      - "l1-contracts/remappings.txt"
+      - "l1-contracts/src/governance/**"
+      - "l1-contracts/test/governance/**"
+      - "l1-contracts/scripts/governance/**"
+      - "l1-contracts/lib/forge-std/**"
+      - "l1-contracts/lib/openzeppelin-contracts/**"
+      - "l1-contracts/test/utils/EIP712Util.t.sol"
+      - "l2-contracts/lib/openzeppelin-contracts"
+      - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
+  push:
+    branches:
+      - master
+    paths:
+      - ".github/workflows/l1-governance.yml"
+      - ".gitmodules"
+      - "l1-contracts/foundry.toml"
+      - "l1-contracts/remappings.txt"
+      - "l1-contracts/src/governance/**"
+      - "l1-contracts/test/governance/**"
+      - "l1-contracts/scripts/governance/**"
+      - "l1-contracts/lib/forge-std/**"
+      - "l1-contracts/lib/openzeppelin-contracts/**"
+      - "l1-contracts/test/utils/EIP712Util.t.sol"
+      - "l2-contracts/lib/openzeppelin-contracts"
+      - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
+
+jobs:
+  l1-governance-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+
+      - name: Install dependencies
+        timeout-minutes: 10
+        run: |
+          git submodule update --init \
+            l2-contracts/lib/openzeppelin-contracts \
+            l2-contracts/lib/openzeppelin-contracts-upgradeable
+
+      - name: Install standard Foundry
+        timeout-minutes: 5
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Run L1 token and governor tests (EVM)
+        timeout-minutes: 15
+        working-directory: ./l1-contracts
+        env:
+          FOUNDRY_PROFILE: governance
+        # Pinned fork simulations require archive RPC endpoints.
+        run: forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'

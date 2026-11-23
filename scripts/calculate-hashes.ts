@@ -1,4 +1,5 @@
-// Walk the root L1, L1 token release, and L2 artifacts, hash the bytecode, and emit a sorted snapshot at
+// Walk the root L1, L1 governance release, and L2 artifacts,
+// hash the bytecode, and emit a sorted snapshot at
 // `AllContractsHashes.json`. Mirrors the same script in `era-contracts`
 // (`contracts/scripts/calculate-hashes.ts`) so reviewers can spot any unexpected
 // bytecode drift across PRs without diffing against a fresh `forge build`.
@@ -21,7 +22,11 @@ import { hashBytecode } from "zksync-ethers/build/utils";
 // `out/`-and-`zkout/` artifact paths under each root so the skipped-folder
 // list (`SKIPPED_FOLDERS`) can be expressed as source dirs rather than
 // post-build artifact paths.
-const SOLIDITY_SOURCE_CODE_PATHS = ["l1-contracts/", "l1-contracts/token/", "l2-contracts/"];
+// Keep the governance artifact paths and registry prefix stable across source moves.
+const L1_GOVERNANCE_ROOT = "l1-contracts/governance/";
+const L1_GOVERNANCE_RELEASE_OUT = "out/release";
+// The most specific root must match first when resolving exclusion paths.
+const SOLIDITY_SOURCE_CODE_PATHS = [L1_GOVERNANCE_ROOT, "l1-contracts/", "l2-contracts/"];
 const OUTPUT_FILE_PATH = "AllContractsHashes.json";
 
 // Source folders whose artifacts are not part of the deployed surface (tests
@@ -34,6 +39,10 @@ const SKIPPED_FOLDERS = [
   "l2-contracts/script",
   "l2-contracts/test",
 ];
+
+function evmArtifactsDirectory(projectRoot: string): string {
+  return projectRoot === L1_GOVERNANCE_ROOT ? L1_GOVERNANCE_RELEASE_OUT : "out";
+}
 
 // Sources that live inside a `SKIPPED_FOLDERS` entry but should still be
 // hashed (e.g. helpers force-deployed by the upgrade itself). Empty for now.
@@ -65,7 +74,7 @@ function getCanonicalPathsFromFile(directory: string, fileName: string, fullPath
   const parsed = parseSolFile(fullPath);
 
   for (const item of parsed) {
-    res.push(`/${folderName}out/${fileName}/${item}.json`);
+    res.push(`/${folderName}${evmArtifactsDirectory(folderName)}/${fileName}/${item}.json`);
     res.push(`/${folderName}zkout/${fileName}/${item}.json`);
   }
 
@@ -166,7 +175,6 @@ const findDirsEndingWith = (path: string, endingWith: string): ArtifactDir[] => 
 };
 
 const SOLIDITY_ARTIFACTS_ZK_DIR = "zkout";
-const SOLIDITY_ARTIFACTS_DIR = "out";
 
 const getBytecodeHashFromZkJson = (jsonFileContents: { bytecode: { object: string } }) => {
   try {
@@ -263,7 +271,7 @@ const getZkSolidityContractsDetailsWithArtifactsDir = (workDir: string): SourceA
 };
 
 const getEVMSolidityContractsDetailsWithArtifactsDir = (workDir: string): SourceAndEvmCompilationDetails[] => {
-  const artifactsDir = SOLIDITY_ARTIFACTS_DIR;
+  const artifactsDir = evmArtifactsDirectory(workDir);
   const bytecodesDir = join(workDir, artifactsDir);
   const dirsEndingWithSol = findDirsEndingWith(bytecodesDir, ".sol").filter(
     (dirent) => !dirent.name.endsWith(".t.sol") && !dirent.name.endsWith(".s.sol") && !dirent.name.endsWith("Test.sol")
@@ -309,8 +317,11 @@ const getEVMSolidityContractsDetailsWithArtifactsDir = (workDir: string): Source
 };
 
 const getSolidityContractsDetails = (dir: string): ContractsInfo[] => {
-  const zkContracts = getZkSolidityContractsDetailsWithArtifactsDir(dir);
+  const zkContracts = dir === L1_GOVERNANCE_ROOT ? [] : getZkSolidityContractsDetailsWithArtifactsDir(dir);
   const contracts = getEVMSolidityContractsDetailsWithArtifactsDir(dir);
+  if (dir === L1_GOVERNANCE_ROOT && contracts.length === 0) {
+    throw new Error("Missing L1 governance release artifacts. Run yarn build:l1-governance first.");
+  }
 
   const mergedContracts: ContractsInfo[] = [];
 
