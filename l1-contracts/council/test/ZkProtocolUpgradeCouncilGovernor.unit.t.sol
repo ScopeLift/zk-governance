@@ -9,8 +9,8 @@ import {Test} from "forge-std/Test.sol";
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol";
 import {BasicCouncilGovernor} from "council-governance/BasicCouncilGovernor.sol";
+import {CouncilERC20} from "council-governance/CouncilERC20.sol";
 import {FakeCouncilVetoGovernor} from "./fakes/FakeCouncilVetoGovernor.sol";
-import {CouncilERC20} from "../src/CouncilERC20.sol";
 import {ZkProtocolUpgradeCouncilGovernor} from "../src/ZkProtocolUpgradeCouncilGovernor.sol";
 
 abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {

@@ -53,12 +53,13 @@ of the standard Forge binary before running `yarn calculate-hashes:rebuild-and-f
 
 #### Council Governor
 
-The Ethereum Council Governor and its seat token use Solidity 0.8.30 and the council-governance pin shared with Era.
+The Ethereum Council Governor and its seat token use Solidity 0.8.30 and an L1-local `council-governance`
+submodule pinned to the same revision as the L2 Council build.
 From the repository root, initialize that dependency and its OpenZeppelin 5.4 submodule, then run the EVM tests.
 
 ```sh
-git submodule update --init l2-contracts/council/lib/council-governance
-git -C l2-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
+git submodule update --init l1-contracts/council/lib/council-governance
+git -C l1-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
 FOUNDRY_PROFILE=ci forge test --root l1-contracts/council
 ```
 

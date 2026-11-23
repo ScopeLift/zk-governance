@@ -25,3 +25,6 @@
 [submodule "l2-contracts/council/lib/council-governance"]
 	path = l2-contracts/council/lib/council-governance
 	url = https://github.com/ScopeLift/council-governance
+[submodule "l1-contracts/council/lib/council-governance"]
+	path = l1-contracts/council/lib/council-governance
+	url = https://github.com/ScopeLift/council-governance

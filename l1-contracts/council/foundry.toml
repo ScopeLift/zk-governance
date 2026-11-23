@@ -1,16 +1,16 @@
 # Compile the L1 Council implementation with its pinned council-governance and OpenZeppelin 5.4 dependencies.
 [profile.default]
-  allow_paths = ["../lib/forge-std", "../../l2-contracts/council/lib/council-governance"]
+  allow_paths = ["../lib/forge-std"]
   auto_detect_remappings = false
   evm_version = "cancun"
   libs = []
   optimizer = true
   optimizer_runs = 10_000
   remappings = [
-    "@openzeppelin/contracts/=../../l2-contracts/council/lib/council-governance/lib/openzeppelin-contracts/contracts/",
-    "council-governance/=../../l2-contracts/council/lib/council-governance/src/",
+    "@openzeppelin/contracts/=lib/council-governance/lib/openzeppelin-contracts/contracts/",
+    "council-governance/=lib/council-governance/src/",
     "forge-std/=../lib/forge-std/src/",
-    "src/extensions/=../../l2-contracts/council/lib/council-governance/src/extensions/",
+    "src/extensions/=lib/council-governance/src/extensions/",
   ]
   solc_version = "0.8.30"
 

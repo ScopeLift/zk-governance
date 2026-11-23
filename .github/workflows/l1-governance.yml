@@ -17,7 +17,6 @@ on:
       - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
-      - "l2-contracts/council/lib/council-governance"
   push:
     branches:
       - master
@@ -35,7 +34,6 @@ on:
       - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
-      - "l2-contracts/council/lib/council-governance"
 
 jobs:
   l1-governance-test:
@@ -50,8 +48,8 @@ jobs:
           git submodule update --init \
             l2-contracts/lib/openzeppelin-contracts \
             l2-contracts/lib/openzeppelin-contracts-upgradeable \
-            l2-contracts/council/lib/council-governance
-          git -C l2-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
+            l1-contracts/council/lib/council-governance
+          git -C l1-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
 
       - name: Install standard Foundry
         timeout-minutes: 5
