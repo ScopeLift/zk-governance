@@ -210,6 +210,24 @@ contract SetIsProposeGuarded is ZkTokenGovernorTest {
   }
 }
 
+contract Execute is ZkTokenGovernorTest {
+  function test_RevertIf_TheProposalWasNeverQueued() public {
+    _passGuardChange();
+
+    vm.expectRevert(FakeTokenTimelock.FakeTokenTimelock__OperationNotReady.selector);
+    governor.execute(targets, values, calldatas, keccak256(bytes(DESCRIPTION)));
+  }
+
+  function test_RevertIf_TheTimelockDelayHasNotElapsed() public {
+    _passGuardChange();
+    _queueGuardChange();
+    vm.warp(vm.getBlockTimestamp() + timelock.getMinDelay() - 1);
+
+    vm.expectRevert(FakeTokenTimelock.FakeTokenTimelock__OperationNotReady.selector);
+    governor.execute(targets, values, calldatas, keccak256(bytes(DESCRIPTION)));
+  }
+}
+
 contract Cancel is ZkTokenGovernorTest {
   error Cancel__UnexpectedProposalState();
 
