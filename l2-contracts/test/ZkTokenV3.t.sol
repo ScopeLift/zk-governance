@@ -3,16 +3,10 @@ pragma solidity 0.8.24;
 
 import {Test} from "forge-std/Test.sol";
 import {ZkTokenV3} from "src/ZkTokenV3.sol";
-import {ZkTokenV2} from "src/ZkTokenV2.sol";
 import {ZkTokenV1} from "src/ZkTokenV1.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
-import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
-import {
-  TransparentUpgradeableProxy,
-  ITransparentUpgradeableProxy
-} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
+import {TransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 import {SafeCastUpgradeable} from "@openzeppelin/contracts-upgradeable/utils/math/SafeCastUpgradeable.sol";
-import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 
 contract ZkTokenV3Test is Test {
   ZkTokenV3 tokenV3Implementation;
@@ -50,13 +44,13 @@ contract ZkTokenV3Test is Test {
     vm.stopPrank();
   }
 
-  function _formatAccessControlError(address account, bytes32 role) internal pure returns (bytes memory) {
+  function _formatAccessControlError(address _account, bytes32 _role) internal pure returns (bytes memory) {
     return bytes(
       string.concat(
         "AccessControl: account ",
-        Strings.toHexString(uint160(account), 20),
+        Strings.toHexString(uint160(_account), 20),
         " is missing role ",
-        Strings.toHexString(uint256(role), 32)
+        Strings.toHexString(uint256(_role), 32)
       )
     );
   }

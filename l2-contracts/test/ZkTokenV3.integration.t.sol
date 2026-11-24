@@ -6,10 +6,7 @@ import {ZkTokenV2} from "src/ZkTokenV2.sol";
 import {ZkTokenV1} from "src/ZkTokenV1.sol";
 import {ProxyAdmin} from "@openzeppelin/contracts/proxy/transparent/ProxyAdmin.sol";
 import {ZkTokenV3Test} from "./ZkTokenV3.t.sol";
-import {
-  TransparentUpgradeableProxy,
-  ITransparentUpgradeableProxy
-} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
+import {ITransparentUpgradeableProxy} from "@openzeppelin/contracts/proxy/transparent/TransparentUpgradeableProxy.sol";
 import {IERC1271} from "@openzeppelin/contracts/interfaces/IERC1271.sol";
 
 contract ZkTokenV3ForkTest is ZkTokenV3Test {
