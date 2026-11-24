@@ -147,21 +147,41 @@ contract CastVoteWithReasonAndParamsBySig is ZkProtocolGovernorTest, EIP712Util 
     token.__set_getPastVotes_votes(_voter, _snapshot, uint256(_against) + _for + _abstain);
     vm.warp(_snapshot + 1);
     bytes memory _params = abi.encodePacked(uint128(_against), uint128(_for), uint128(_abstain), uint128(0));
-    _castSignedFractionalVote(_proposalId, _params, _signer);
+    (uint8 _v, bytes32 _r, bytes32 _s) = _signFractionalVote(_proposalId, _params, _signer);
+    governor.castVoteWithReasonAndParamsBySig(_proposalId, 1, "", _params, _v, _r, _s);
 
     (uint256 _againstVotes, uint256 _forVotes, uint256 _abstainVotes) = governor.proposalVotes(_proposalId);
     assertEq(_againstVotes, _against);
     assertEq(_forVotes, _for);
     assertEq(_abstainVotes, _abstain);
+    assertEq(governor.fractionalVoteNonce(_voter), 1);
   }
 
-  function _castSignedFractionalVote(uint256 _proposalId, bytes memory _params, uint256 _signer) internal {
+  function testFuzz_RevertIf_TheSameFractionalBallotSignatureIsSubmittedTwice(uint88 _for) public {
+    _for = uint88(_bound(_for, 1, type(uint88).max));
+    (address _voter, uint256 _signer) = makeAddrAndKey("fractional voter");
+    uint256 _proposalId = _proposeQuorumChange();
+    uint256 _snapshot = governor.proposalSnapshot(_proposalId);
+    // Leave enough unused voting weight for another ballot of the same size.
+    token.__set_getPastVotes_votes(_voter, _snapshot, 2 * uint256(_for));
+    vm.warp(_snapshot + 1);
+    bytes memory _params = abi.encodePacked(uint128(0), uint128(_for), uint128(0), uint128(0));
+    (uint8 _v, bytes32 _r, bytes32 _s) = _signFractionalVote(_proposalId, _params, _signer);
+    governor.castVoteWithReasonAndParamsBySig(_proposalId, 1, "", _params, _v, _r, _s);
+
+    vm.expectRevert("GovernorCountingFractional: signature has already been used");
+    governor.castVoteWithReasonAndParamsBySig(_proposalId, 1, "", _params, _v, _r, _s);
+  }
+
+  function _signFractionalVote(uint256 _proposalId, bytes memory _params, uint256 _signer)
+    internal
+    returns (uint8, bytes32, bytes32)
+  {
     bytes32 _ballot = keccak256(
       abi.encode(governor.EXTENDED_BALLOT_TYPEHASH(), _proposalId, uint8(1), keccak256(""), keccak256(_params))
     );
     bytes32 _digest = _buildDigest(_buildDomainHash(address(governor), NAME, "1"), _ballot);
-    (uint8 _v, bytes32 _r, bytes32 _s) = vm.sign(_signer, _digest);
-    governor.castVoteWithReasonAndParamsBySig(_proposalId, 1, "", _params, _v, _r, _s);
+    return vm.sign(_signer, _digest);
   }
 }
 
