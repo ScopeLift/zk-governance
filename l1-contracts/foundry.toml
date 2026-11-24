@@ -40,6 +40,8 @@
   skip = []
   allow_paths = ["../l2-contracts"]
   fuzz = { runs = 2500 }
+  # Omit the metadata hash to keep release bytecode stable across checkout paths.
+  bytecode_hash = "none"
   remappings = [
     "openzeppelin-contracts-v4/=../l2-contracts/lib/openzeppelin-contracts/contracts/",
     "openzeppelin-contracts-upgradeable-v4/=../l2-contracts/lib/openzeppelin-contracts-upgradeable/contracts/",
