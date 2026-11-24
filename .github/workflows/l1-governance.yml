@@ -13,7 +13,6 @@ on:
       - "l1-contracts/scripts/governance/**"
       - "l1-contracts/lib/forge-std/**"
       - "l1-contracts/lib/openzeppelin-contracts/**"
-      - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
   push:
@@ -29,7 +28,6 @@ on:
       - "l1-contracts/scripts/governance/**"
       - "l1-contracts/lib/forge-std/**"
       - "l1-contracts/lib/openzeppelin-contracts/**"
-      - "l1-contracts/test/utils/EIP712Util.t.sol"
       - "l2-contracts/lib/openzeppelin-contracts"
       - "l2-contracts/lib/openzeppelin-contracts-upgradeable"
 

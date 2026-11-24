@@ -105,6 +105,8 @@ real deployment:
    the chain, deployed addresses, constructor arguments, initializer calldata, transaction
    hashes, and receipts. The proxy's `additionalContracts` entry records its internally
    created `ProxyAdmin`; that contract shares the proxy's creation transaction hash.
+   Track the timestamped JSON in Git after verifying the receipts. The Mainnet and Sepolia
+   production script records are allowlisted in `.gitignore`.
 2. The matching `governance/out/L1ZkToken.sol/L1ZkToken.json`,
    `governance/out/TransparentUpgradeableProxy.sol/TransparentUpgradeableProxy.json`, and
    `governance/out/ProxyAdmin.sol/ProxyAdmin.json`. Their metadata records the compiler version,
@@ -119,11 +121,12 @@ Keep simulations distinct from real deployment records. Broadcast artifacts cont
 transaction data; compiler and source provenance come from the matching compiled artifacts
 and source revision.
 
-This issue authorizes local simulations only. A later, separately authorized deployment
-should use an encrypted keystore (`--account`) or hardware wallet (`--ledger`), review the
-dry run first, and retain the records above. Check that both mined receipts succeeded and
-match the recorded transactions. Never use the sensitive artifacts under `governance/cache/` as
-deployment records. Saved artifacts do not independently prove current on-chain state.
+This guide covers local simulations. A real deployment requires separate approval and reviewed
+network parameters. Review the dry run before deploying, use an encrypted keystore (`--account`)
+or hardware wallet (`--ledger`), and retain the records above. Check that both mined receipts
+succeeded and match the recorded transactions. Never use the sensitive artifacts under
+`governance/cache/` as deployment records. Saved artifacts do not independently prove current
+on-chain state.
 
 ## Explorer verification and post-deployment checks
 

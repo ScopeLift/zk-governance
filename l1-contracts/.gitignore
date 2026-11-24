@@ -2,8 +2,14 @@
 cache/
 out/
 
-# Ignores development broadcast logs
-/broadcast
+# Allow public broadcast records for the production token deployment scripts.
+/broadcast/**
+!/broadcast/DeployL1ZkTokenMainnet.s.sol/
+!/broadcast/DeployL1ZkTokenMainnet.s.sol/1/
+!/broadcast/DeployL1ZkTokenMainnet.s.sol/1/run-*.json
+!/broadcast/DeployL1ZkTokenSepolia.s.sol/
+!/broadcast/DeployL1ZkTokenSepolia.s.sol/11155111/
+!/broadcast/DeployL1ZkTokenSepolia.s.sol/11155111/run-*.json
 
 # Docs
 docs/
