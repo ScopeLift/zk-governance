@@ -2,6 +2,7 @@
 
 // Copied from l2-contracts/council/test/ZkProtocolUpgradeVetoGovernor.t.sol at commit
 // 5c666cfff9df834c351d49c48026b10632bc11e2.
+// The L1 tests use the EVM caller filter for fuzzed admin and caller addresses.
 
 pragma solidity 0.8.30;
 
@@ -202,7 +203,7 @@ contract SetProposalThreshold is ZkProtocolUpgradeVetoGovernorTest {
   }
 
   function testFuzz_LetsTheAdminSetAZeroProposalThreshold(address _governorAdmin) public {
-    _assumeNotASystemAddress(_governorAdmin);
+    _assumeValidCaller(_governorAdmin);
     BasicCouncilVetoGovernor.ConstructorParams memory _params = _constructorParams(0);
     _params.governorAdmin = _governorAdmin;
     ZkProtocolUpgradeVetoGovernor _governor = new ZkProtocolUpgradeVetoGovernor(_params, MAX_VETO_THRESHOLD);
@@ -216,7 +217,7 @@ contract SetProposalThreshold is ZkProtocolUpgradeVetoGovernorTest {
   }
 
   function testFuzz_RevertIf_TheCallerIsNotTheGovernorAdmin(address _caller) public {
-    _assumeNotASystemAddress(_caller);
+    _assumeValidCaller(_caller);
     vm.assume(_caller != governorAdmin);
     ZkProtocolUpgradeVetoGovernor _governor = _deployGovernorWithVetoThreshold(MAX_VETO_THRESHOLD);
 
@@ -269,7 +270,7 @@ contract SetVetoThreshold is ZkProtocolUpgradeVetoGovernorTest {
     uint256 _newVetoThreshold,
     address _caller
   ) public {
-    _assumeNotASystemAddress(_caller);
+    _assumeValidCaller(_caller);
     vm.assume(_caller != governorAdmin);
     ZkProtocolUpgradeVetoGovernor _governor =
       _deployGovernorWithVetoThreshold(_boundToValidVetoThreshold(_initialVetoThreshold));
@@ -484,7 +485,7 @@ contract UpdateVetoThresholdNumerator is ZkProtocolUpgradeVetoGovernorTest {
   }
 
   function testFuzz_RevertIf_TheCallerIsNotTheGovernorAdmin(address _caller) public {
-    _assumeNotASystemAddress(_caller);
+    _assumeValidCaller(_caller);
     vm.assume(_caller != governorAdmin);
     ZkProtocolUpgradeVetoGovernor _governor = _deployGovernorWithVetoThreshold(MAX_VETO_THRESHOLD);
 
