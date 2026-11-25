@@ -47,7 +47,8 @@ FOUNDRY_PROFILE=governance forge test --root l1-contracts \
 yarn build:l1-governance
 ```
 
-The hash registry reads the size-checked governance release artifacts in `l1-contracts/governance/out/release/`.
+The hash registry reads the size-checked governance release artifacts in `l1-contracts/governance/out/release/`
+and the Council release artifacts in `l1-contracts/council/out/release/`.
 To rebuild the full registry, put Foundry-ZKsync on `PATH` and set `L1_GOVERNANCE_FORGE` to the absolute path
 of the standard Forge binary before running `yarn calculate-hashes:rebuild-and-fix`.
 

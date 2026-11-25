@@ -95,6 +95,12 @@ jobs:
         timeout-minutes: 15
         run: yarn build:l1-governance
 
+      - name: Build L1 Council release artifacts (EVM)
+        timeout-minutes: 15
+        run: |
+          git -C l1-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
+          yarn build:l1-council
+
       - name: Install root deps
         timeout-minutes: 10
         run: yarn install --frozen-lockfile

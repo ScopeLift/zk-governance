@@ -1,4 +1,4 @@
-// Walk the root L1, L1 governance release, and L2 artifacts,
+// Walk the root L1, L1 governance and Council release, and L2 artifacts,
 // hash the bytecode, and emit a sorted snapshot at
 // `AllContractsHashes.json`. Mirrors the same script in `era-contracts`
 // (`contracts/scripts/calculate-hashes.ts`) so reviewers can spot any unexpected
@@ -22,11 +22,12 @@ import { hashBytecode } from "zksync-ethers/build/utils";
 // `out/`-and-`zkout/` artifact paths under each root so the skipped-folder
 // list (`SKIPPED_FOLDERS`) can be expressed as source dirs rather than
 // post-build artifact paths.
-// Keep the governance artifact paths and registry prefix stable across source moves.
-const L1_GOVERNANCE_ROOT = "l1-contracts/governance/";
-const L1_GOVERNANCE_RELEASE_OUT = "out/release";
+const L1_RELEASE_BUILD_SCRIPTS: Record<string, string> = {
+  "l1-contracts/governance/": "build:l1-governance",
+  "l1-contracts/council/": "build:l1-council",
+};
 // The most specific root must match first when resolving exclusion paths.
-const SOLIDITY_SOURCE_CODE_PATHS = [L1_GOVERNANCE_ROOT, "l1-contracts/", "l2-contracts/"];
+const SOLIDITY_SOURCE_CODE_PATHS = [...Object.keys(L1_RELEASE_BUILD_SCRIPTS), "l1-contracts/", "l2-contracts/"];
 const OUTPUT_FILE_PATH = "AllContractsHashes.json";
 
 // Source folders whose artifacts are not part of the deployed surface (tests
@@ -36,12 +37,13 @@ const OUTPUT_FILE_PATH = "AllContractsHashes.json";
 const SKIPPED_FOLDERS = [
   "l1-contracts/scripts",
   "l1-contracts/test",
+  "l1-contracts/council/test",
   "l2-contracts/script",
   "l2-contracts/test",
 ];
 
 function evmArtifactsDirectory(projectRoot: string): string {
-  return projectRoot === L1_GOVERNANCE_ROOT ? L1_GOVERNANCE_RELEASE_OUT : "out";
+  return projectRoot in L1_RELEASE_BUILD_SCRIPTS ? "out/release" : "out";
 }
 
 // Sources that live inside a `SKIPPED_FOLDERS` entry but should still be
@@ -317,10 +319,11 @@ const getEVMSolidityContractsDetailsWithArtifactsDir = (workDir: string): Source
 };
 
 const getSolidityContractsDetails = (dir: string): ContractsInfo[] => {
-  const zkContracts = dir === L1_GOVERNANCE_ROOT ? [] : getZkSolidityContractsDetailsWithArtifactsDir(dir);
+  const releaseBuildScript = L1_RELEASE_BUILD_SCRIPTS[dir];
+  const zkContracts = releaseBuildScript ? [] : getZkSolidityContractsDetailsWithArtifactsDir(dir);
   const contracts = getEVMSolidityContractsDetailsWithArtifactsDir(dir);
-  if (dir === L1_GOVERNANCE_ROOT && contracts.length === 0) {
-    throw new Error("Missing L1 governance release artifacts. Run yarn build:l1-governance first.");
+  if (releaseBuildScript && contracts.length === 0) {
+    throw new Error(`Missing release artifacts in ${join(dir, evmArtifactsDirectory(dir))}. Run yarn ${releaseBuildScript} first.`);
   }
 
   const mergedContracts: ContractsInfo[] = [];

@@ -54,6 +54,11 @@ jobs:
       - name: Build L1 governance release artifacts (EVM)
         run: yarn build:l1-governance
 
+      - name: Build L1 Council release artifacts (EVM)
+        run: |
+          git -C l1-contracts/council/lib/council-governance submodule update --init lib/openzeppelin-contracts
+          yarn build:l1-council
+
       - name: Install root deps
         run: yarn install --frozen-lockfile
 

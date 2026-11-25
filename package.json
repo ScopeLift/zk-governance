@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build-all-contracts": "(cd l1-contracts && forge clean && forge build) && npm run build:l2 && yarn build:l1-governance",
+    "build-all-contracts": "(cd l1-contracts && forge clean && forge build) && npm run build:l2 && yarn build:l1-governance && yarn build:l1-council",
     "build:l1-governance": "cd l1-contracts && FOUNDRY_PROFILE=governance \"${L1_GOVERNANCE_FORGE:-forge}\" build src/governance lib/openzeppelin-contracts/contracts/proxy/transparent/TransparentUpgradeableProxy.sol --sizes --out governance/out/release --cache-path governance/cache/release",
+    "build:l1-council": "cd l1-contracts/council && \"${L1_GOVERNANCE_FORGE:-forge}\" build src --out out/release --cache-path cache/release",
     "build:l2": "cd l2-contracts && forge build --zksync --remappings erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/ --remappings openzeppelin/=lib/openzeppelin-contracts/contracts/ && npx hardhat compile",
     "calculate-hashes:check": "ts-node scripts/calculate-hashes.ts --check-only",
     "calculate-hashes:fix": "ts-node scripts/calculate-hashes.ts",
