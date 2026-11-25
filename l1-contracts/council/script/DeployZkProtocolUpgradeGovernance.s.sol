@@ -190,19 +190,20 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
 
   // Deploys `CouncilERC20`, mints one seat to each council member, and hands ownership to the governance admin.
   function _deployCouncilToken(DeploymentParams memory _params, address _deployer) internal {
+    // L1 omits the upstream step numbers because they exclude the Protocol Timelock deployment and role handoff.
     // BROADCAST: deploy CouncilERC20 with the deployer as a temporary owner
-    _log("[1/7] Deploying CouncilERC20");
+    _log("Deploying CouncilERC20");
     councilToken =
       new CouncilERC20(_params.councilTokenName, _params.councilTokenSymbol, _deployer, _params.votesPerCouncilSeat);
 
     for (uint256 _i = 0; _i < _params.councilMembers.length; _i += 1) {
       // BROADCAST: mint one seat to each council member
-      _log(string.concat("[2/7] Minting a seat to ", vm.toString(_params.councilMembers[_i])));
+      _log(string.concat("Minting a seat to ", vm.toString(_params.councilMembers[_i])));
       councilToken.mint(_params.councilMembers[_i], _params.votesPerCouncilSeat);
     }
 
     // BROADCAST: hand CouncilERC20 ownership to the governance admin
-    _log(string.concat("[3/7] Transferring CouncilERC20 ownership to ", vm.toString(_params.governanceAdmin)));
+    _log(string.concat("Transferring CouncilERC20 ownership to ", vm.toString(_params.governanceAdmin)));
     councilToken.transferOwnership(_params.governanceAdmin);
   }
 
@@ -214,7 +215,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     address _deployer
   ) internal {
     // BROADCAST: deploy the Council Governor with no Veto Governor and the deployer as a temporary admin
-    _log("[4/7] Deploying ZkProtocolUpgradeCouncilGovernor");
+    _log("Deploying ZkProtocolUpgradeCouncilGovernor");
     councilGovernor = new ZkProtocolUpgradeCouncilGovernor(
       _params.councilGovernorName,
       councilToken,
@@ -231,7 +232,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     );
 
     // BROADCAST: deploy the Veto Governor
-    _log("[5/7] Deploying ZkProtocolUpgradeVetoGovernor");
+    _log("Deploying ZkProtocolUpgradeVetoGovernor");
     vetoGovernor = new ZkProtocolUpgradeVetoGovernor(
       BasicCouncilVetoGovernor.ConstructorParams({
         name: _params.vetoGovernorName,
@@ -255,13 +256,11 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     );
 
     // BROADCAST: point the Council Governor at the Veto Governor
-    _log("[6/7] Setting the Council Governor's Veto Governor");
+    _log("Setting the Council Governor's Veto Governor");
     councilGovernor.setCouncilVetoGovernor(IGovernor(address(vetoGovernor)));
 
     // BROADCAST: hand the Council Governor's admin role to the governance admin
-    _log(
-      string.concat("[7/7] Transferring the Council Governor's admin role to ", vm.toString(_params.governanceAdmin))
-    );
+    _log(string.concat("Transferring the Council Governor's admin role to ", vm.toString(_params.governanceAdmin)));
     councilGovernor.transferOwnership(_params.governanceAdmin);
   }
 
