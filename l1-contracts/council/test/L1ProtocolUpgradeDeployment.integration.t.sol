@@ -8,6 +8,9 @@ pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {IERC6372} from "@openzeppelin/contracts/interfaces/IERC6372.sol";
+import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {CouncilERC20} from "council-governance/CouncilERC20.sol";
 import {ZkProtocolUpgradeCouncilGovernor} from "../src/ZkProtocolUpgradeCouncilGovernor.sol";
 import {ZkProtocolUpgradeVetoGovernor} from "../src/ZkProtocolUpgradeVetoGovernor.sol";
@@ -58,6 +61,17 @@ contract DeployL1ProtocolUpgradeGovernanceHarness is
 
   function validateDeploymentParams(DeploymentParams memory _params) external view {
     _validateDeploymentParams(_params);
+  }
+
+  function validateDeployer(DeploymentParams memory _params, address _deployer) external pure {
+    _validateDeployer(_params, _deployer);
+  }
+
+  function validateProtocolTimelock(address _deployer) external view {
+    Deployment memory _deployment;
+    _deployment.protocolTimelock = protocolTimelock;
+    _deployment.vetoGovernor = vetoGovernor;
+    _validateProtocolTimelock(_deploymentParams(), _deployment, _deployer);
   }
 
   function _supermajorityGovernorContracts() internal view override returns (address, TimelockController) {
@@ -181,6 +195,13 @@ abstract contract L1ProtocolUpgradeDeploymentTest is Test {
 }
 
 contract L1ProtocolUpgradeDeploymentLocal is L1ProtocolUpgradeDeploymentTest {
+  string internal constant DEPLOYER_IS_ADMIN_OR_GUARDIAN_ERROR =
+    "DeployZkProtocolUpgradeGovernance: the deployer cannot be the governance admin or veto guardian";
+  string internal constant INVALID_TOKEN_PROXY_ERROR =
+    "DeployZkProtocolUpgradeGovernance: expected an initialized timestamp-based L1ZkToken proxy";
+  string internal constant INVALID_PROTOCOL_TIMELOCK_ERROR =
+    "ZkProtocolUpgradeGovernanceChecks: Protocol Timelock delay or Veto Governor roles are incorrect";
+
   function test_RevertIf_TheVetoOverrideWindowCannotFitASupermajorityOverride() public {
     DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
     ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
@@ -204,6 +225,163 @@ contract L1ProtocolUpgradeDeploymentLocal is L1ProtocolUpgradeDeploymentTest {
 
     vm.expectRevert("DeployZkProtocolUpgradeGovernance: wrong chain for the selected configuration");
     _script.run();
+  }
+
+  function test_RevertIf_TheDeployerIsTheGovernanceAdmin() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
+    ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
+
+    vm.expectRevert(bytes(DEPLOYER_IS_ADMIN_OR_GUARDIAN_ERROR));
+    _script.validateDeployer(_params, _params.governanceAdmin);
+  }
+
+  function test_RevertIf_TheDeployerIsTheVetoGuardian() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
+    ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
+
+    vm.expectRevert(bytes(DEPLOYER_IS_ADMIN_OR_GUARDIAN_ERROR));
+    _script.validateDeployer(_params, _params.vetoGovernorVetoGuardian);
+  }
+
+  function test_RevertIf_TheDeployerHoldsACouncilSeat() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
+    ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
+
+    for (uint256 _i = 0; _i < _params.councilMembers.length; _i += 1) {
+      vm.expectRevert("DeployZkProtocolUpgradeGovernance: the deployer cannot hold a council seat");
+      _script.validateDeployer(_params, _params.councilMembers[_i]);
+    }
+  }
+
+  function test_RevertIf_TheL1TokenProxyHasNoImplementationCode() public {
+    // Keep the token responses valid so only the implementation check can cause the revert.
+    vm.mockCall(zkToken, abi.encodeCall(IERC20Metadata.name, ()), abi.encode(IERC20Metadata(zkToken).name()));
+    vm.mockCall(zkToken, abi.encodeCall(IERC6372.CLOCK_MODE, ()), abi.encode(IERC6372(zkToken).CLOCK_MODE()));
+    vm.mockCall(zkToken, abi.encodeCall(IERC6372.clock, ()), abi.encode(IERC6372(zkToken).clock()));
+    vm.store(zkToken, ERC1967Utils.IMPLEMENTATION_SLOT, bytes32(0));
+
+    _expectInvalidTokenProxyRevert();
+  }
+
+  function test_RevertIf_TheL1TokenProxyHasTheWrongName() public {
+    vm.mockCall(zkToken, abi.encodeCall(IERC20Metadata.name, ()), abi.encode("Other token"));
+
+    _expectInvalidTokenProxyRevert();
+  }
+
+  function test_RevertIf_TheL1TokenProxyUsesABlockNumberClock() public {
+    vm.mockCall(zkToken, abi.encodeCall(IERC6372.CLOCK_MODE, ()), abi.encode("mode=blocknumber&from=default"));
+
+    _expectInvalidTokenProxyRevert();
+  }
+
+  function test_RevertIf_TheL1TokenProxyClockDisagreesWithTheBlockTimestamp() public {
+    vm.mockCall(zkToken, abi.encodeCall(IERC6372.clock, ()), abi.encode(uint48(block.timestamp + 1)));
+
+    _expectInvalidTokenProxyRevert();
+  }
+
+  function test_RevertIf_TheProtocolTimelockDelayIsIncorrect() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _runScript();
+    TimelockController _timelock = _script.protocolTimelock();
+    address _deployer = governors.deployer();
+    uint256 _newDelay = _timelock.getMinDelay() + 1;
+
+    vm.prank(address(_timelock));
+    _timelock.updateDelay(_newDelay);
+
+    vm.expectRevert(bytes(INVALID_PROTOCOL_TIMELOCK_ERROR));
+    _script.validateProtocolTimelock(_deployer);
+  }
+
+  function test_RevertIf_TheProtocolTimelockIsNotSelfAdministered() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _runScript();
+    TimelockController _timelock = _script.protocolTimelock();
+    address _deployer = governors.deployer();
+    bytes32 _adminRole = _timelock.DEFAULT_ADMIN_ROLE();
+
+    vm.prank(address(_timelock));
+    _timelock.renounceRole(_adminRole, address(_timelock));
+
+    vm.expectRevert(bytes(INVALID_PROTOCOL_TIMELOCK_ERROR));
+    _script.validateProtocolTimelock(_deployer);
+  }
+
+  function test_RevertIf_TheVetoGovernorLacksAProtocolTimelockRole() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _runScript();
+    TimelockController _timelock = _script.protocolTimelock();
+    address _vetoGovernor = address(_script.vetoGovernor());
+    address _deployer = governors.deployer();
+    bytes32[3] memory _roles = [_timelock.PROPOSER_ROLE(), _timelock.CANCELLER_ROLE(), _timelock.EXECUTOR_ROLE()];
+
+    for (uint256 _i = 0; _i < _roles.length; _i += 1) {
+      vm.prank(address(_timelock));
+      _timelock.revokeRole(_roles[_i], _vetoGovernor);
+
+      vm.expectRevert(bytes(INVALID_PROTOCOL_TIMELOCK_ERROR));
+      _script.validateProtocolTimelock(_deployer);
+
+      vm.prank(address(_timelock));
+      _timelock.grantRole(_roles[_i], _vetoGovernor);
+    }
+  }
+
+  function test_RevertIf_TheProtocolTimelockExecutorRoleIsOpen() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _runScript();
+    TimelockController _timelock = _script.protocolTimelock();
+    address _deployer = governors.deployer();
+    bytes32 _executorRole = _timelock.EXECUTOR_ROLE();
+
+    vm.prank(address(_timelock));
+    _timelock.grantRole(_executorRole, address(0));
+
+    vm.expectRevert(bytes(INVALID_PROTOCOL_TIMELOCK_ERROR));
+    _script.validateProtocolTimelock(_deployer);
+  }
+
+  function test_RevertIf_TheDeployerRetainsAProtocolTimelockRole() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _runScript();
+    TimelockController _timelock = _script.protocolTimelock();
+    address _deployer = governors.deployer();
+    bytes32[4] memory _roles = [
+      _timelock.DEFAULT_ADMIN_ROLE(), _timelock.PROPOSER_ROLE(), _timelock.CANCELLER_ROLE(), _timelock.EXECUTOR_ROLE()
+    ];
+
+    for (uint256 _i = 0; _i < _roles.length; _i += 1) {
+      vm.prank(address(_timelock));
+      _timelock.grantRole(_roles[_i], _deployer);
+
+      vm.expectRevert("ZkProtocolUpgradeGovernanceChecks: deployer retained a Protocol Timelock role");
+      _script.validateProtocolTimelock(_deployer);
+
+      vm.prank(address(_timelock));
+      _timelock.revokeRole(_roles[_i], _deployer);
+    }
+  }
+
+  function test_CheckVerifiesAFreshDeployment() public {
+    DeployL1ProtocolUpgradeGovernanceHarness _deployment = _runScript();
+    DeployL1ProtocolUpgradeGovernanceHarness _checker = _deployScript(block.chainid, governors.overrideTimelock());
+    address _protocolTimelock = address(_deployment.protocolTimelock());
+
+    vm.setEnv("DEPLOYER", vm.toString(governors.deployer()));
+    vm.setEnv("COUNCIL_TOKEN", vm.toString(address(_deployment.councilToken())));
+    vm.setEnv("COUNCIL_GOVERNOR", vm.toString(address(_deployment.councilGovernor())));
+    vm.setEnv("VETO_GOVERNOR", vm.toString(address(_deployment.vetoGovernor())));
+    vm.setEnv("PROTOCOL_TIMELOCK", vm.toString(_protocolTimelock));
+    vm.setEnv("SUPERMAJORITY_GOVERNOR", vm.toString(governors.supermajorityGovernor()));
+    vm.setEnv("OVERRIDE_TIMELOCK", vm.toString(governors.overrideTimelock()));
+
+    vm.expectCall(_protocolTimelock, abi.encodeCall(TimelockController.getMinDelay, ()));
+    _checker.check();
+  }
+
+  function _expectInvalidTokenProxyRevert() internal {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
+    ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
+
+    vm.expectRevert(bytes(INVALID_TOKEN_PROXY_ERROR));
+    _script.validateDeploymentParams(_params);
   }
 }
 
