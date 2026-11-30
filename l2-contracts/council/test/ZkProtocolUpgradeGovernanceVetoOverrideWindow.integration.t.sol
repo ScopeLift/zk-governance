@@ -15,7 +15,7 @@ import {
 /// the account the Supermajority Governor executes through, and the worst-case Supermajority Governor timeline is run
 /// end to end.
 /// @dev A token holder veto reaches the veto threshold, which is above the extension threshold, so its deadline is
-/// always extended by 2 days. The guardian vetoes a proposal with no AGAINST votes, whose deadline is not extended,
+/// always extended by 4 days. The guardian vetoes a proposal with no AGAINST votes, whose deadline is not extended,
 /// unless a test casts AGAINST votes first.
 abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtocolUpgradeGovernanceTest {
   /// @notice How long after the veto deadline a veto can still be overridden: 14 days with the Era mainnet params.
@@ -23,8 +23,8 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtoco
     return _deploymentParams().vetoGovernorVetoOverrideDuration;
   }
 
-  /// @notice `councilMember` passes `_proposal` on the council, and token holders veto it with the veto threshold as
-  /// soon as voting opens, which extends its deadline. Leaves the time at the start of the veto vote.
+  /// @notice A quorum of council members pass `_proposal` on the council, and token holders veto it with the veto
+  /// threshold as soon as voting opens, which extends its deadline. Leaves the time at the start of the veto vote.
   function _passAndVetoByTokenHoldersAtVotingStart(Proposal memory _proposal) internal returns (uint256 _proposalId) {
     _proposalId = _passCouncilProposal(_proposal);
     uint256 _originalDeadline = vetoGovernor.proposalDeadline(_proposalId);
@@ -41,8 +41,8 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtoco
     );
   }
 
-  /// @notice `councilMember` passes `_proposal` on the council, and the guardian vetoes it while it is Pending, before
-  /// any AGAINST votes, so its deadline is not extended.
+  /// @notice A quorum of council members pass `_proposal` on the council, and the guardian vetoes it while it is
+  /// Pending, before any AGAINST votes, so its deadline is not extended.
   function _passAndVetoByGuardian(Proposal memory _proposal) internal returns (uint256 _proposalId) {
     _proposalId = _passCouncilProposal(_proposal);
     uint256 _deadline = vetoGovernor.proposalDeadline(_proposalId);
@@ -52,8 +52,8 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtoco
     );
   }
 
-  /// @notice `councilMember` passes `_proposal`, token holders cast AGAINST votes at the extension threshold, which
-  /// extends the deadline without vetoing it, and then the guardian vetoes it. Returns the proposal's original
+  /// @notice A quorum of council members pass `_proposal`, token holders cast AGAINST votes at the extension threshold,
+  /// which extends the deadline without vetoing it, and then the guardian vetoes it. Returns the proposal's original
   /// deadline.
   function _passExtendAndVetoByGuardian(Proposal memory _proposal)
     internal
