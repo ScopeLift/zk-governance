@@ -2,7 +2,6 @@
 pragma solidity 0.8.30;
 
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
-import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol";
 import {GovernorVetoGuardian} from "council-governance/extensions/GovernorVetoGuardian.sol";
 import {GovernorVetoOverride} from "council-governance/extensions/GovernorVetoOverride.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
@@ -227,7 +226,7 @@ abstract contract ZkProtocolUpgradeGovernanceVetoesTest is ZkProtocolUpgradeGove
     Proposal memory _proposal = _protocolUpgradeProposal();
     uint256 _proposalId = _proposeToCouncil(_proposal);
     _warpToCouncilVoting(_proposalId);
-    _castCouncilVote(councilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _castQuorumOfCouncilForVotes(_proposalId);
 
     vm.prank(_guardian);
     _queueOnCouncil(_proposal);
