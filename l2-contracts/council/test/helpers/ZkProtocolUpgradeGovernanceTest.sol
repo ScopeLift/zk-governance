@@ -60,7 +60,8 @@ abstract contract ZkProtocolUpgradeGovernanceTest is TestHelpers, Constants, ZkP
   IVotes zkToken;
   ProtocolUpgradeTarget upgradeTarget;
 
-  /// @notice The council member who proposes and votes FOR in `_passCouncilProposal`.
+  /// @notice The council member who proposes in `_passCouncilProposal`, and the first of the members who vote FOR in
+  /// it.
   address councilMember;
   address tokenHolder = makeAddr("Token Holder");
   /// @notice Holds the Supermajority Governor's quorum and proposes and votes FOR every veto override.
@@ -257,15 +258,26 @@ abstract contract ZkProtocolUpgradeGovernanceTest is TestHelpers, Constants, ZkP
     councilGovernor.cancel(_proposal.targets, _proposal.values, _proposal.calldatas, _descriptionHash(_proposal));
   }
 
-  /// @notice `councilMember` proposes `_proposal`, votes FOR as soon as voting opens, and queues it on the Council
-  /// Governor, which forwards it to the Veto Governor. Returns the proposal ID, which both governors share.
+  /// @notice Casts a FOR vote on `_proposalId` from each of the first `councilGovernorQuorumSeats` council members,
+  /// starting with `councilMember`. Together their seats exactly reach the Council Governor's quorum. Voting on
+  /// `_proposalId` must be open.
+  function _castQuorumOfCouncilForVotes(uint256 _proposalId) internal {
+    address[] memory _members = _deploymentParams().councilMembers;
+    for (uint256 _i = 0; _i < _deploymentParams().councilGovernorQuorumSeats; _i += 1) {
+      _castCouncilVote(_members[_i], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    }
+  }
+
+  /// @notice `councilMember` proposes `_proposal`, a quorum of members vote FOR as soon as voting opens, and the
+  /// proposal is queued on the Council Governor, which forwards it to the Veto Governor. Returns the proposal ID, which
+  /// both governors share.
   function _passCouncilProposal(Proposal memory _proposal) internal returns (uint256 _proposalId) {
     _proposalId = _proposeToCouncil(_proposal);
     _warpToCouncilVoting(_proposalId);
-    _castCouncilVote(councilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _castQuorumOfCouncilForVotes(_proposalId);
     require(
       councilGovernor.state(_proposalId) == IGovernor.ProposalState.Succeeded,
-      "_passCouncilProposal: one FOR vote did not pass the council proposal"
+      "_passCouncilProposal: a quorum of FOR votes did not pass the council proposal"
     );
     _queueOnCouncil(_proposal);
     require(
