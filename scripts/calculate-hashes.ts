@@ -37,7 +37,6 @@ const OUTPUT_FILE_PATH = "AllContractsHashes.json";
 const SKIPPED_FOLDERS = [
   "l1-contracts/scripts",
   "l1-contracts/test",
-  "l1-contracts/council/test",
   "l2-contracts/script",
   "l2-contracts/test",
 ];
