@@ -8,7 +8,8 @@ import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
-/// @notice Council proposals that end without executing: defeated on the council for lack of a FOR vote, or canceled.
+/// @notice Council proposals that end without executing: defeated on the council for lack of a quorum of FOR votes, or
+/// canceled.
 /// Once a proposal is forwarded to the Veto Governor, neither council members nor token holders can cancel it. The
 /// governance admin can, through `relay`, while it is Pending on the Veto Governor or once it is queued on the Protocol
 /// Timelock, and `relay` also lets the admin act past the council and the veto vote.
@@ -34,7 +35,7 @@ abstract contract ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsTest is
   }
 
   /*///////////////////////////////////////////////////////////////
-                        No FOR vote in 3 days
+                   Fewer than two FOR votes in 3 days
   //////////////////////////////////////////////////////////////*/
 
   function test_CouncilProposalWithoutAForVoteIsDefeatedAfterThreeDaysAndNeverReachesTheVetoGovernor() public {
@@ -52,6 +53,29 @@ abstract contract ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsTest is
     assertEq(_againstVotes, _seat);
     assertEq(_forVotes, 0);
     assertEq(_abstainVotes, _seat);
+    vm.warp(councilGovernor.proposalDeadline(_proposalId));
+    assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Active));
+    _warpPastCouncilDeadline(_proposalId);
+    assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Defeated));
+
+    // The defeated proposal cannot be queued, so it is never forwarded.
+    _expectRevertUnexpectedState(_proposalId, IGovernor.ProposalState.Defeated, IGovernor.ProposalState.Succeeded);
+    _queueOnCouncil(_proposal);
+
+    _assertNeverReachedTheVetoGovernor(_proposalId);
+    _assertUpgradeNotExecuted();
+  }
+
+  function test_CouncilProposalWithOnlyOneForVoteIsDefeatedAfterThreeDaysAndNeverReachesTheVetoGovernor() public {
+    address[] memory _members = _deploymentParams().councilMembers;
+    Proposal memory _proposal = _protocolUpgradeProposal();
+    uint256 _proposalId = _proposeToCouncil(_proposal);
+
+    // One member votes FOR, one seat short of the council's quorum of two, and the 3 day voting period ends.
+    _warpToCouncilVoting(_proposalId);
+    _castCouncilVote(_members[0], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    (, uint256 _forVotes,) = councilGovernor.proposalVotes(_proposalId);
+    assertEq(_forVotes, _deploymentParams().votesPerCouncilSeat);
     vm.warp(councilGovernor.proposalDeadline(_proposalId));
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Active));
     _warpPastCouncilDeadline(_proposalId);
