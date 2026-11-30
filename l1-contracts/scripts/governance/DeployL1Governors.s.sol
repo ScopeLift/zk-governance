@@ -58,15 +58,12 @@ abstract contract DeployL1Governors is Script {
     vm.stopBroadcast();
 
     deployer = _deployer;
-    _validateTimelock(
-      tokenTimelock, _params.tokenGovernor.timelockDelay, address(tokenGovernor), address(tokenGovernor)
-    );
-    _validateTimelock(
-      govOpsTimelock, _params.govOpsGovernor.timelockDelay, address(govOpsGovernor), address(govOpsGovernor)
-    );
-    _validateTimelock(
-      overrideTimelock, _params.supermajorityGovernor.timelockDelay, address(supermajorityGovernor), address(0)
-    );
+    _validateTokenGovernor(_params);
+    _validateGovOpsGovernor(_params);
+    _validateSupermajorityGovernor(_params);
+    _validateTokenTimelock(_params);
+    _validateGovOpsTimelock(_params);
+    _validateOverrideTimelock(_params);
 
     _log(string.concat("Token Governor: ", vm.toString(address(tokenGovernor))));
     _log(string.concat("Token timelock: ", vm.toString(address(tokenTimelock))));
@@ -208,27 +205,183 @@ abstract contract DeployL1Governors is Script {
     _timelock.renounceRole(_timelock.TIMELOCK_ADMIN_ROLE(), _deployer);
   }
 
-  function _validateTimelock(TimelockController _timelock, uint256 _delay, address _governor, address _executor)
-    internal
-    view
-  {
-    bytes32 _adminRole = _timelock.TIMELOCK_ADMIN_ROLE();
-    bytes32 _proposerRole = _timelock.PROPOSER_ROLE();
-    bytes32 _cancellerRole = _timelock.CANCELLER_ROLE();
-    bytes32 _executorRole = _timelock.EXECUTOR_ROLE();
-    if (
-      _timelock.getMinDelay() != _delay || !_timelock.hasRole(_adminRole, address(_timelock))
-        || !_timelock.hasRole(_proposerRole, _governor) || !_timelock.hasRole(_cancellerRole, _governor)
-        || !_timelock.hasRole(_executorRole, _executor)
-        || _timelock.hasRole(_executorRole, address(0)) != (_executor == address(0))
-    ) {
-      revert("DeployL1Governors: timelock delay or governor roles do not match the configuration");
+  function _validateTokenGovernor(DeploymentParams memory _params) internal view {
+    GovernorParams memory _settings = _params.tokenGovernor;
+    if (keccak256(bytes(tokenGovernor.name())) != keccak256(bytes(_settings.name))) {
+      revert("DeployL1Governors: Token Governor name does not match the configuration");
+    }
+    if (address(tokenGovernor.token()) != address(_params.token)) {
+      revert("DeployL1Governors: Token Governor token is not the L1 ZK token");
+    }
+    if (tokenGovernor.timelock() != address(tokenTimelock)) {
+      revert("DeployL1Governors: the Token Governor's timelock is not the Token timelock");
+    }
+    if (tokenGovernor.votingDelay() != _settings.votingDelay) {
+      revert("DeployL1Governors: Token Governor voting delay does not match the configuration");
+    }
+    if (tokenGovernor.votingPeriod() != _settings.votingPeriod) {
+      revert("DeployL1Governors: Token Governor voting period does not match the configuration");
+    }
+    if (tokenGovernor.proposalThreshold() != _settings.proposalThreshold) {
+      revert("DeployL1Governors: Token Governor proposal threshold does not match the configuration");
+    }
+    if (tokenGovernor.quorum(tokenGovernor.clock()) != _settings.quorum) {
+      revert("DeployL1Governors: Token Governor quorum does not match the configuration");
+    }
+    if (tokenGovernor.lateQuorumVoteExtension() != _settings.voteExtension) {
+      revert("DeployL1Governors: Token Governor late-quorum extension does not match the configuration");
+    }
+    if (tokenGovernor.VETO_GUARDIAN() != _params.tokenVetoGuardian) {
+      revert("DeployL1Governors: Token Governor veto guardian does not match the configuration");
+    }
+    if (tokenGovernor.PROPOSE_GUARDIAN() != _params.tokenProposeGuardian) {
+      revert("DeployL1Governors: Token Governor proposal guardian does not match the configuration");
+    }
+    if (tokenGovernor.isProposeGuarded() != _params.isTokenProposeGuarded) {
+      revert("DeployL1Governors: Token Governor proposal guard does not match the configuration");
+    }
+  }
+
+  function _validateGovOpsGovernor(DeploymentParams memory _params) internal view {
+    GovernorParams memory _settings = _params.govOpsGovernor;
+    if (keccak256(bytes(govOpsGovernor.name())) != keccak256(bytes(_settings.name))) {
+      revert("DeployL1Governors: GovOps Governor name does not match the configuration");
+    }
+    if (address(govOpsGovernor.token()) != address(_params.token)) {
+      revert("DeployL1Governors: GovOps Governor token is not the L1 ZK token");
+    }
+    if (govOpsGovernor.timelock() != address(govOpsTimelock)) {
+      revert("DeployL1Governors: the GovOps Governor's timelock is not the GovOps timelock");
+    }
+    if (govOpsGovernor.votingDelay() != _settings.votingDelay) {
+      revert("DeployL1Governors: GovOps Governor voting delay does not match the configuration");
+    }
+    if (govOpsGovernor.votingPeriod() != _settings.votingPeriod) {
+      revert("DeployL1Governors: GovOps Governor voting period does not match the configuration");
+    }
+    if (govOpsGovernor.proposalThreshold() != _settings.proposalThreshold) {
+      revert("DeployL1Governors: GovOps Governor proposal threshold does not match the configuration");
+    }
+    if (govOpsGovernor.quorum(govOpsGovernor.clock()) != _settings.quorum) {
+      revert("DeployL1Governors: GovOps Governor quorum does not match the configuration");
+    }
+    if (govOpsGovernor.lateQuorumVoteExtension() != _settings.voteExtension) {
+      revert("DeployL1Governors: GovOps Governor late-quorum extension does not match the configuration");
+    }
+    if (govOpsGovernor.VETO_GUARDIAN() != _params.govOpsVetoGuardian) {
+      revert("DeployL1Governors: GovOps Governor veto guardian does not match the configuration");
+    }
+  }
+
+  function _validateSupermajorityGovernor(DeploymentParams memory _params) internal view {
+    GovernorParams memory _settings = _params.supermajorityGovernor;
+    if (keccak256(bytes(supermajorityGovernor.name())) != keccak256(bytes(_settings.name))) {
+      revert("DeployL1Governors: Supermajority Governor name does not match the configuration");
+    }
+    if (address(supermajorityGovernor.token()) != address(_params.token)) {
+      revert("DeployL1Governors: Supermajority Governor token is not the L1 ZK token");
+    }
+    if (supermajorityGovernor.timelock() != address(overrideTimelock)) {
+      revert("DeployL1Governors: the Supermajority Governor's timelock is not the override timelock");
+    }
+    if (supermajorityGovernor.votingDelay() != _settings.votingDelay) {
+      revert("DeployL1Governors: Supermajority Governor voting delay does not match the configuration");
+    }
+    if (supermajorityGovernor.votingPeriod() != _settings.votingPeriod) {
+      revert("DeployL1Governors: Supermajority Governor voting period does not match the configuration");
+    }
+    if (supermajorityGovernor.proposalThreshold() != _settings.proposalThreshold) {
+      revert("DeployL1Governors: Supermajority Governor proposal threshold does not match the configuration");
+    }
+    if (supermajorityGovernor.quorum(supermajorityGovernor.clock()) != _settings.quorum) {
+      revert("DeployL1Governors: Supermajority Governor quorum does not match the configuration");
+    }
+    if (supermajorityGovernor.lateQuorumVoteExtension() != _settings.voteExtension) {
+      revert("DeployL1Governors: Supermajority Governor late-quorum extension does not match the configuration");
+    }
+  }
+
+  function _validateTokenTimelock(DeploymentParams memory _params) internal view {
+    if (tokenTimelock.getMinDelay() != _params.tokenGovernor.timelockDelay) {
+      revert("DeployL1Governors: Token timelock delay does not match the configuration");
+    }
+    if (!tokenTimelock.hasRole(tokenTimelock.PROPOSER_ROLE(), address(tokenGovernor))) {
+      revert("DeployL1Governors: the Token Governor is not the Token timelock's proposer");
+    }
+    if (!tokenTimelock.hasRole(tokenTimelock.CANCELLER_ROLE(), address(tokenGovernor))) {
+      revert("DeployL1Governors: the Token Governor is not the Token timelock's canceller");
+    }
+    if (!tokenTimelock.hasRole(tokenTimelock.EXECUTOR_ROLE(), address(tokenGovernor))) {
+      revert("DeployL1Governors: the Token Governor is not the Token timelock's executor");
+    }
+    if (tokenTimelock.hasRole(tokenTimelock.EXECUTOR_ROLE(), address(0))) {
+      revert("DeployL1Governors: Token timelock execution is open to everyone");
+    }
+    if (!tokenTimelock.hasRole(tokenTimelock.TIMELOCK_ADMIN_ROLE(), address(tokenTimelock))) {
+      revert("DeployL1Governors: the Token timelock does not administer itself");
     }
     if (
-      _timelock.hasRole(_adminRole, deployer) || _timelock.hasRole(_proposerRole, deployer)
-        || _timelock.hasRole(_cancellerRole, deployer) || _timelock.hasRole(_executorRole, deployer)
+      tokenTimelock.hasRole(tokenTimelock.TIMELOCK_ADMIN_ROLE(), deployer)
+        || tokenTimelock.hasRole(tokenTimelock.PROPOSER_ROLE(), deployer)
+        || tokenTimelock.hasRole(tokenTimelock.CANCELLER_ROLE(), deployer)
+        || tokenTimelock.hasRole(tokenTimelock.EXECUTOR_ROLE(), deployer)
     ) {
-      revert("DeployL1Governors: the deployer still has a timelock role");
+      revert("DeployL1Governors: the deployer holds a role on the Token timelock");
+    }
+  }
+
+  function _validateGovOpsTimelock(DeploymentParams memory _params) internal view {
+    if (govOpsTimelock.getMinDelay() != _params.govOpsGovernor.timelockDelay) {
+      revert("DeployL1Governors: GovOps timelock delay does not match the configuration");
+    }
+    if (!govOpsTimelock.hasRole(govOpsTimelock.PROPOSER_ROLE(), address(govOpsGovernor))) {
+      revert("DeployL1Governors: the GovOps Governor is not the GovOps timelock's proposer");
+    }
+    if (!govOpsTimelock.hasRole(govOpsTimelock.CANCELLER_ROLE(), address(govOpsGovernor))) {
+      revert("DeployL1Governors: the GovOps Governor is not the GovOps timelock's canceller");
+    }
+    if (!govOpsTimelock.hasRole(govOpsTimelock.EXECUTOR_ROLE(), address(govOpsGovernor))) {
+      revert("DeployL1Governors: the GovOps Governor is not the GovOps timelock's executor");
+    }
+    if (govOpsTimelock.hasRole(govOpsTimelock.EXECUTOR_ROLE(), address(0))) {
+      revert("DeployL1Governors: GovOps timelock execution is open to everyone");
+    }
+    if (!govOpsTimelock.hasRole(govOpsTimelock.TIMELOCK_ADMIN_ROLE(), address(govOpsTimelock))) {
+      revert("DeployL1Governors: the GovOps timelock does not administer itself");
+    }
+    if (
+      govOpsTimelock.hasRole(govOpsTimelock.TIMELOCK_ADMIN_ROLE(), deployer)
+        || govOpsTimelock.hasRole(govOpsTimelock.PROPOSER_ROLE(), deployer)
+        || govOpsTimelock.hasRole(govOpsTimelock.CANCELLER_ROLE(), deployer)
+        || govOpsTimelock.hasRole(govOpsTimelock.EXECUTOR_ROLE(), deployer)
+    ) {
+      revert("DeployL1Governors: the deployer holds a role on the GovOps timelock");
+    }
+  }
+
+  function _validateOverrideTimelock(DeploymentParams memory _params) internal view {
+    if (overrideTimelock.getMinDelay() != _params.supermajorityGovernor.timelockDelay) {
+      revert("DeployL1Governors: override timelock delay does not match the configuration");
+    }
+    if (!overrideTimelock.hasRole(overrideTimelock.PROPOSER_ROLE(), address(supermajorityGovernor))) {
+      revert("DeployL1Governors: the Supermajority Governor is not the override timelock's proposer");
+    }
+    if (!overrideTimelock.hasRole(overrideTimelock.CANCELLER_ROLE(), address(supermajorityGovernor))) {
+      revert("DeployL1Governors: the Supermajority Governor is not the override timelock's canceller");
+    }
+    if (!overrideTimelock.hasRole(overrideTimelock.EXECUTOR_ROLE(), address(0))) {
+      revert("DeployL1Governors: override timelock execution is not open to everyone");
+    }
+    if (!overrideTimelock.hasRole(overrideTimelock.TIMELOCK_ADMIN_ROLE(), address(overrideTimelock))) {
+      revert("DeployL1Governors: the override timelock does not administer itself");
+    }
+    if (
+      overrideTimelock.hasRole(overrideTimelock.TIMELOCK_ADMIN_ROLE(), deployer)
+        || overrideTimelock.hasRole(overrideTimelock.PROPOSER_ROLE(), deployer)
+        || overrideTimelock.hasRole(overrideTimelock.CANCELLER_ROLE(), deployer)
+        || overrideTimelock.hasRole(overrideTimelock.EXECUTOR_ROLE(), deployer)
+    ) {
+      revert("DeployL1Governors: the deployer holds a role on the override timelock");
     }
   }
 }
