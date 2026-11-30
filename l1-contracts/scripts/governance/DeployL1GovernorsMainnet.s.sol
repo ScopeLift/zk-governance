@@ -9,7 +9,7 @@ contract DeployL1GovernorsMainnet is DeployL1Governors {
     DeployL1Governors.run();
   }
 
-  function _getDeploymentParams() internal pure override returns (DeploymentParams memory _params) {
+  function _getDeploymentParams() internal view virtual override returns (DeploymentParams memory _params) {
     _params.chainId = 1;
     // Set the initialized L1 token proxy and the approved Ethereum guardian addresses before deployment.
     _params.token = L1ZkToken(address(0));

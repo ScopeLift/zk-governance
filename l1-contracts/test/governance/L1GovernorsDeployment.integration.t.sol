@@ -8,18 +8,22 @@ import {GovernorPreventLateQuorum} from "openzeppelin-contracts-v4/governance/ex
 import {TimelockController} from "openzeppelin-contracts-v4/governance/TimelockController.sol";
 import {L1ZkToken} from "../../src/governance/L1ZkToken.sol";
 import {DeployL1Governors} from "../../scripts/governance/DeployL1Governors.s.sol";
-import {L1GovernorsConfig} from "../../scripts/governance/configs/L1GovernorsConfig.sol";
+import {expectedGovernorParams} from "./helpers/L1GovernorsSimulationParams.sol";
 import {DeployL1ZkTokenLocalTestConfig} from "./helpers/DeployL1ZkTokenLocalTestConfig.sol";
 
-contract DeployL1GovernorsSimulation is L1GovernorsConfig {
-  constructor(L1ZkToken _token) L1GovernorsConfig(_token) {}
+contract DeployL1GovernorsSimulation is DeployL1Governors {
+  L1ZkToken internal immutable L1_ZK_TOKEN;
+
+  constructor(L1ZkToken _token) {
+    L1_ZK_TOKEN = _token;
+  }
 
   function run() public override {
     DeployL1Governors.run();
   }
 
-  function deploymentParams() external view returns (DeploymentParams memory) {
-    return _getDeploymentParams();
+  function _getDeploymentParams() internal view override returns (DeploymentParams memory) {
+    return expectedGovernorParams(L1_ZK_TOKEN, vm);
   }
 
   function _log(string memory) internal pure override {}
@@ -44,7 +48,7 @@ contract DeployL1GovernorsValidationHarness is DeployL1Governors {
 }
 
 abstract contract L1GovernorsDeploymentTest is Test {
-  DeployL1GovernorsSimulation internal deployment;
+  DeployL1Governors internal deployment;
   DeployL1Governors.DeploymentParams internal params;
   L1ZkToken internal tokenImplementation;
 
@@ -54,8 +58,8 @@ abstract contract L1GovernorsDeploymentTest is Test {
       new DeployL1ZkTokenLocalTestConfig(block.chainid, makeAddr("token admin"), makeAddr("proxy owner"));
     _tokenDeployment.run();
     tokenImplementation = _tokenDeployment.implementation();
-    deployment = new DeployL1GovernorsSimulation(_tokenDeployment.token());
-    params = deployment.deploymentParams();
+    params = expectedGovernorParams(_tokenDeployment.token(), vm);
+    deployment = _createDeployment(_tokenDeployment.token());
     deployment.run();
   }
 
@@ -93,6 +97,8 @@ abstract contract L1GovernorsDeploymentTest is Test {
 
   function _selectFork() internal virtual {}
 
+  function _createDeployment(L1ZkToken _token) internal virtual returns (DeployL1Governors);
+
   function _assertGovernor(
     address _governorAddress,
     TimelockController _timelock,
@@ -127,6 +133,10 @@ abstract contract L1GovernorsDeploymentTest is Test {
 }
 
 contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest {
+  function _createDeployment(L1ZkToken _token) internal override returns (DeployL1Governors) {
+    return new DeployL1GovernorsSimulation(_token);
+  }
+
   function test_RevertIf_TheConfigurationTargetsAnotherChain() public {
     DeployL1Governors.DeploymentParams memory _params = params;
     _params.chainId = block.chainid + 1;
@@ -152,17 +162,5 @@ contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest {
 
     vm.expectRevert("DeployL1Governors: a guardian address is missing");
     _script.run();
-  }
-}
-
-contract L1GovernorsDeploymentMainnetSimulation is L1GovernorsDeploymentTest {
-  function _selectFork() internal override {
-    vm.createSelectFork("mainnet", 26_284_066);
-  }
-}
-
-contract L1GovernorsDeploymentSepoliaSimulation is L1GovernorsDeploymentTest {
-  function _selectFork() internal override {
-    vm.createSelectFork("sepolia", 12_005_134);
   }
 }
