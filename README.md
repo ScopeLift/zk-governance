@@ -53,6 +53,31 @@ Run `yarn build:l1-governance` and `yarn build:l1-council` before updating or ch
 To rebuild the full registry, put Foundry-ZKsync on `PATH` and set `L1_GOVERNANCE_FORGE` to the absolute path
 of the standard Forge binary before running `yarn calculate-hashes:rebuild-and-fix`.
 
+#### Deploy the L1 Governors and timelocks
+
+The first governance deployment creates the Token, GovOps, and Supermajority Governors and their three timelocks.
+The [Mainnet script](l1-contracts/scripts/governance/DeployL1GovernorsMainnet.s.sol) and
+[Sepolia script](l1-contracts/scripts/governance/DeployL1GovernorsSepolia.s.sol) use the same voting settings and
+timelock delays. The Token and GovOps settings come from the deployed Era Governors at block `73,057,840`.
+The Supermajority and override timelock settings come from the
+[Era configuration in PR #91](https://github.com/ScopeLift/zk-governance/blob/7b6129bcc10f9ef24a0852a47d9137325ef0f6a8/l2-contracts/council/script/configs/ZkProtocolUpgradeEraMainnetConfig.sol#L61-L67).
+
+Before deployment, set the initialized Ethereum token proxy and the approved Ethereum guardian addresses in the
+corresponding Solidity script. The zero address placeholders stop the script before broadcast. The scripts target
+Ethereum Sepolia (`11155111`) and Ethereum Mainnet (`1`). Run the corresponding dry run from `l1-contracts/`.
+
+```sh
+FOUNDRY_PROFILE=governance forge script scripts/governance/DeployL1GovernorsSepolia.s.sol:DeployL1GovernorsSepolia \
+  --rpc-url sepolia --sender "$DEPLOYER_ADDRESS"
+
+FOUNDRY_PROFILE=governance forge script scripts/governance/DeployL1GovernorsMainnet.s.sol:DeployL1GovernorsMainnet \
+  --rpc-url mainnet --sender "$DEPLOYER_ADDRESS"
+```
+
+After a live deployment, retain the reviewed script revision and the public `run-*.json` records under
+`l1-contracts/broadcast/<script>.s.sol/<chainId>/`. Dry-run records remain ignored.
+The Council/Veto deployment uses the Supermajority Governor and override timelock addresses from this step.
+
 #### Council Governor
 
 The Ethereum Council Governor and its seat token use Solidity 0.8.30 and an L1-local `council-governance`

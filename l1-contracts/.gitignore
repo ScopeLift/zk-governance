@@ -2,7 +2,7 @@
 cache/
 out/
 
-# Allow public broadcast records for the production token deployment scripts.
+# Allow public broadcast records for the production token and governor deployment scripts.
 /broadcast/**
 !/broadcast/DeployL1ZkTokenMainnet.s.sol/
 !/broadcast/DeployL1ZkTokenMainnet.s.sol/1/
@@ -10,6 +10,12 @@ out/
 !/broadcast/DeployL1ZkTokenSepolia.s.sol/
 !/broadcast/DeployL1ZkTokenSepolia.s.sol/11155111/
 !/broadcast/DeployL1ZkTokenSepolia.s.sol/11155111/run-*.json
+!/broadcast/DeployL1GovernorsMainnet.s.sol/
+!/broadcast/DeployL1GovernorsMainnet.s.sol/1/
+!/broadcast/DeployL1GovernorsMainnet.s.sol/1/run-*.json
+!/broadcast/DeployL1GovernorsSepolia.s.sol/
+!/broadcast/DeployL1GovernorsSepolia.s.sol/11155111/
+!/broadcast/DeployL1GovernorsSepolia.s.sol/11155111/run-*.json
 
 # Docs
 docs/
