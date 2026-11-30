@@ -18,6 +18,7 @@ abstract contract L1ProtocolUpgradeGovernanceConfig is ZkProtocolUpgradeDeployme
       chainId: _chainId,
       zkToken: _token,
       // getMinDelay() on the Era Protocol Timelock (0x085b8B6407f150D62adB1EF926F7f304600ec714) at block 73,057,840.
+      // TODO: Confirm the Ethereum Protocol Timelock delays. Zero is provisional.
       protocolTimelockMinDelay: 0,
       governanceAdmin: _governanceAdmin,
       councilTokenName: "ZKsync Protocol Upgrade Council Seat",

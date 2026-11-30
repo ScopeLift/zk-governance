@@ -139,6 +139,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     ) {
       revert("DeployZkProtocolUpgradeGovernance: expected an initialized timestamp-based L1ZkToken proxy");
     }
+    // TODO: Define how to validate the approved Ethereum governance admin.
     if (_params.governanceAdmin == address(0)) {
       revert("DeployZkProtocolUpgradeGovernance: governanceAdmin is the zero address");
     }
