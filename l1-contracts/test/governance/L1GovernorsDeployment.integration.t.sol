@@ -163,4 +163,31 @@ contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest {
     vm.expectRevert("DeployL1Governors: a guardian address is missing");
     _script.run();
   }
+
+  function test_RevertIf_TheTokenGovernorQuorumIsZero() public {
+    DeployL1Governors.DeploymentParams memory _params = params;
+    _params.tokenGovernor.quorum = 0;
+    DeployL1GovernorsValidationHarness _script = new DeployL1GovernorsValidationHarness(_params);
+
+    vm.expectRevert("DeployL1Governors: a governor has a zero quorum");
+    _script.run();
+  }
+
+  function test_RevertIf_TheGovOpsGovernorProposalThresholdIsZero() public {
+    DeployL1Governors.DeploymentParams memory _params = params;
+    _params.govOpsGovernor.proposalThreshold = 0;
+    DeployL1GovernorsValidationHarness _script = new DeployL1GovernorsValidationHarness(_params);
+
+    vm.expectRevert("DeployL1Governors: a governor has a zero proposal threshold");
+    _script.run();
+  }
+
+  function test_RevertIf_TheSupermajorityTimelockDelayIsZero() public {
+    DeployL1Governors.DeploymentParams memory _params = params;
+    _params.supermajorityGovernor.timelockDelay = 0;
+    DeployL1GovernorsValidationHarness _script = new DeployL1GovernorsValidationHarness(_params);
+
+    vm.expectRevert("DeployL1Governors: a governor has a zero timelock delay");
+    _script.run();
+  }
 }

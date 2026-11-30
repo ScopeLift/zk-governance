@@ -99,11 +99,23 @@ abstract contract DeployL1Governors is Script {
     ) {
       revert("DeployL1Governors: a guardian address is missing");
     }
-    if (
-      _params.tokenGovernor.votingPeriod == 0 || _params.govOpsGovernor.votingPeriod == 0
-        || _params.supermajorityGovernor.votingPeriod == 0
-    ) {
+    _validateGovernorParams(_params.tokenGovernor);
+    _validateGovernorParams(_params.govOpsGovernor);
+    _validateGovernorParams(_params.supermajorityGovernor);
+  }
+
+  function _validateGovernorParams(GovernorParams memory _settings) internal pure {
+    if (_settings.votingPeriod == 0) {
       revert("DeployL1Governors: a governor has a zero voting period");
+    }
+    if (_settings.quorum == 0) {
+      revert("DeployL1Governors: a governor has a zero quorum");
+    }
+    if (_settings.proposalThreshold == 0) {
+      revert("DeployL1Governors: a governor has a zero proposal threshold");
+    }
+    if (_settings.timelockDelay == 0) {
+      revert("DeployL1Governors: a governor has a zero timelock delay");
     }
   }
 
