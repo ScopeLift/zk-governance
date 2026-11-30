@@ -318,8 +318,9 @@ abstract contract ZkProtocolUpgradeGovernanceAdminActionsTest is ZkProtocolUpgra
   }
 
   /// @dev Pins the current behavior: votes are read at the proposal's snapshot, so a member whose seat the admin burns
-  /// once voting has started still votes with a full seat on that proposal, and their FOR vote alone passes it.
-  function test_MemberWhoseSeatTheAdminBurnsAfterTheProposalsSnapshotStillPassesItWithTheirVote() public {
+  /// once voting has started still votes with a full seat on that proposal, and their FOR vote counts toward the quorum
+  /// that passes it.
+  function test_MemberWhoseSeatTheAdminBurnsAfterTheProposalsSnapshotStillCountsTowardPassingIt() public {
     address _removedMember = _deploymentParams().councilMembers[1];
     uint256 _seat = _deploymentParams().votesPerCouncilSeat;
     Proposal memory _proposal = _protocolUpgradeProposal();
@@ -330,13 +331,17 @@ abstract contract ZkProtocolUpgradeGovernanceAdminActionsTest is ZkProtocolUpgra
     councilToken.burn(_removedMember, _seat);
     assertEq(councilToken.getVotes(_removedMember), 0);
     _castCouncilVote(_removedMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
-
     (, uint256 _forVotes,) = councilGovernor.proposalVotes(_proposalId);
     assertEq(_forVotes, _seat);
+
+    // A second member's FOR vote reaches the quorum of two seats.
+    _castCouncilVote(councilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    (, _forVotes,) = councilGovernor.proposalVotes(_proposalId);
+    assertEq(_forVotes, 2 * _seat);
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Succeeded));
   }
 
-  function test_NewMemberTheAdminMintsASeatForProposesAndPassesAProposalThatExecutes() public {
+  function test_NewMemberTheAdminMintsASeatForProposesAndVotesToPassAProposalThatExecutes() public {
     vm.prank(_governanceAdmin());
     councilToken.mint(newCouncilMember, _deploymentParams().votesPerCouncilSeat);
     vm.warp(block.timestamp + 1);
@@ -345,6 +350,9 @@ abstract contract ZkProtocolUpgradeGovernanceAdminActionsTest is ZkProtocolUpgra
     uint256 _proposalId = _proposeToCouncil(newCouncilMember, _proposal);
     _warpToCouncilVoting(_proposalId);
     _castCouncilVote(newCouncilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Active));
+    // The new member's seat counts toward the quorum, so one more FOR vote passes the proposal.
+    _castCouncilVote(councilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Succeeded));
     _queueOnCouncil(_proposal);
     _warpPastVetoDeadline(_proposalId);
