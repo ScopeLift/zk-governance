@@ -17,7 +17,8 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverridesTest is ZkProtocolUpgr
   /// @notice Votes FOR an override with fewer votes than the quorum.
   address supermajoritySupporter = makeAddr("Supermajority Supporter");
 
-  /// @notice `councilMember` passes `_proposal` on the council and token holders veto it with the veto threshold.
+  /// @notice A quorum of council members pass `_proposal` on the council and token holders veto it with the veto
+  /// threshold.
   /// Leaves the time just past the veto deadline, where the proposal is Defeated and its override window is open.
   function _passAndVetoByTokenHolders(Proposal memory _proposal) internal returns (uint256 _proposalId) {
     _proposalId = _passCouncilProposal(_proposal);
