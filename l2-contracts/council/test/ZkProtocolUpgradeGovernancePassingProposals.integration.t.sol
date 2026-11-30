@@ -8,13 +8,14 @@ import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
-/// @notice Council proposals that token holders do not veto: they pass the council with one FOR vote, wait out the Veto
-/// Governor's delay and veto vote, and execute through the Protocol Timelock.
+/// @notice Council proposals that token holders do not veto: they pass the council once a quorum of members vote FOR,
+/// wait out the Veto Governor's delay and veto vote, and execute through the Protocol Timelock.
 abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolUpgradeGovernanceTest {
   address secondTokenHolder = makeAddr("Second Token Holder");
 
   function test_CouncilProposalWithNoVetoVotesExecutesThroughTheProtocolTimelockAfterTheDelayAndVetoVote() public {
     DeploymentParams memory _params = _deploymentParams();
+    address[] memory _members = _params.councilMembers;
     Proposal memory _proposal = _protocolUpgradeProposal();
 
     // A member proposes, and the proposal waits out the council's voting delay.
@@ -22,14 +23,17 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
     assertEq(councilGovernor.proposalSnapshot(_proposalId), block.timestamp + _params.councilGovernorVotingDelay);
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Pending));
 
-    // One FOR vote passes it on the council, and queueing it on the council forwards it to the Veto Governor.
+    // One FOR vote leaves it active. A second reaches the council's quorum of two seats and passes it, and queueing it
+    // on the council forwards it to the Veto Governor.
     _warpToCouncilVoting(_proposalId);
-    _castCouncilVote(councilMember, _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _castCouncilVote(_members[0], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Active));
+    _castCouncilVote(_members[1], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Succeeded));
     _queueOnCouncil(_proposal);
     _assertStates(_proposalId, IGovernor.ProposalState.Queued, IGovernor.ProposalState.Pending);
 
-    // It waits 1 day before the veto vote opens and 7 days for the vote, during which nobody votes.
+    // It waits out the Veto Governor's voting delay and then its veto vote, during which nobody votes.
     uint256 _vetoSnapshot = vetoGovernor.proposalSnapshot(_proposalId);
     assertEq(_vetoSnapshot, block.timestamp + _params.vetoGovernorVotingDelay);
     assertEq(vetoGovernor.proposalDeadline(_proposalId), _vetoSnapshot + _params.vetoGovernorVotingPeriod);
@@ -156,23 +160,25 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
     _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
   }
 
-  function test_OtherMembersVotingAgainstOrAbstainingDoNotStopACouncilProposalThatOneMemberVotesFor() public {
+  function test_OtherMembersVotingAgainstOrAbstainingDoNotStopACouncilProposalThatTwoMembersVoteFor() public {
     address[] memory _members = _deploymentParams().councilMembers;
     Proposal memory _proposal = _protocolUpgradeProposal();
 
     uint256 _proposalId = _proposeToCouncil(_proposal);
     _warpToCouncilVoting(_proposalId);
-    _castCouncilVote(_members[1], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
     _castCouncilVote(_members[2], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
-    _castCouncilVote(_members[3], _proposalId, uint8(GovernorCountingSimple.VoteType.Abstain));
+    _castCouncilVote(_members[3], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
+    _castCouncilVote(_members[4], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
+    _castCouncilVote(_members[5], _proposalId, uint8(GovernorCountingSimple.VoteType.Abstain));
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Active));
     uint256 _seat = _deploymentParams().votesPerCouncilSeat;
 
-    // One FOR vote passes the proposal despite more votes against it.
+    // Two FOR votes pass the proposal despite more votes against it.
     _castCouncilVote(_members[0], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _castCouncilVote(_members[1], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
     (uint256 _againstVotes, uint256 _forVotes, uint256 _abstainVotes) = councilGovernor.proposalVotes(_proposalId);
-    assertEq(_againstVotes, 2 * _seat);
-    assertEq(_forVotes, _seat);
+    assertEq(_againstVotes, 3 * _seat);
+    assertEq(_forVotes, 2 * _seat);
     assertEq(_abstainVotes, _seat);
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Succeeded));
 
@@ -185,16 +191,17 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
     _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
   }
 
-  function test_RevertIf_ACouncilMemberVotesAfterTheFirstForVote() public {
+  function test_RevertIf_ACouncilMemberVotesAfterTheSecondForVote() public {
     address[] memory _members = _deploymentParams().councilMembers;
     Proposal memory _proposal = _protocolUpgradeProposal();
     uint256 _proposalId = _proposeToCouncil(_proposal);
     _warpToCouncilVoting(_proposalId);
     _castCouncilVote(_members[0], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _castCouncilVote(_members[1], _proposalId, uint8(GovernorCountingSimple.VoteType.For));
 
-    // The first FOR vote reaches the council's super-quorum of one seat, which ends voting.
+    // The second FOR vote reaches the council's super-quorum of two seats, which ends voting.
     _expectRevertUnexpectedState(_proposalId, IGovernor.ProposalState.Succeeded, IGovernor.ProposalState.Active);
-    _castCouncilVote(_members[1], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
+    _castCouncilVote(_members[2], _proposalId, uint8(GovernorCountingSimple.VoteType.Against));
 
     _assertUpgradeNotExecuted();
     assertEq(uint8(councilGovernor.state(_proposalId)), uint8(IGovernor.ProposalState.Succeeded));
