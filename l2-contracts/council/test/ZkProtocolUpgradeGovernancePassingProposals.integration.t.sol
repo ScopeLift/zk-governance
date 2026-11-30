@@ -78,7 +78,7 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
     _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
   }
 
-  function testFuzz_VetoVotesFromTheExtensionThresholdExtendTheDeadlineByTwoDaysOnceAndTheProposalPassesAfterIt(
+  function testFuzz_VetoVotesFromTheExtensionThresholdExtendTheDeadlineByFourDaysOnceAndTheProposalPassesAfterIt(
     uint256 _firstVetoVotes,
     uint256 _secondVetoVotes
   ) public {
