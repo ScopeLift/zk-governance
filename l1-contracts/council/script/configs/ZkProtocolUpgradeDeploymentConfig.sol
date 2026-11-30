@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Copied from l2-contracts/council/script/configs/ZkProtocolUpgradeDeploymentConfig.sol at commit
-// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// 7b6129bcc10f9ef24a0852a47d9137325ef0f6a8 and modified for L1.
 // L1-specific changes are marked inline.
 
 pragma solidity ^0.8.24;
@@ -26,11 +26,12 @@ abstract contract ZkProtocolUpgradeDeploymentConfig {
     string councilTokenSymbol;
     uint256 votesPerCouncilSeat;
     address[] councilMembers;
-    // ZkProtocolUpgradeCouncilGovernor. Its quorum and super-quorum are fixed at one seat.
+    // ZkProtocolUpgradeCouncilGovernor. Its quorum and super-quorum are both `councilGovernorQuorumSeats` seats.
     string councilGovernorName;
     uint48 councilGovernorVotingDelay;
     uint32 councilGovernorVotingPeriod;
     uint256 councilGovernorProposalThreshold;
+    uint256 councilGovernorQuorumSeats;
     // ZkProtocolUpgradeVetoGovernor. The extension threshold is a percentage of the veto threshold.
     string vetoGovernorName;
     uint48 vetoGovernorVotingDelay;

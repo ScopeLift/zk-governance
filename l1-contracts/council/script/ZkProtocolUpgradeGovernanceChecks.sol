@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Copied from l2-contracts/council/script/ZkProtocolUpgradeGovernanceChecks.sol at commit
-// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// 7b6129bcc10f9ef24a0852a47d9137325ef0f6a8 and modified for L1.
 // L1-specific changes are marked inline.
 
 pragma solidity 0.8.30;
@@ -108,8 +108,8 @@ abstract contract ZkProtocolUpgradeGovernanceChecks is SupermajorityGovernorChec
     if (address(_governor.token()) != address(_deployment.councilToken)) {
       revert("ZkProtocolUpgradeGovernanceChecks: council governor token is not the council token");
     }
-    if (_governor.QUORUM() != _params.votesPerCouncilSeat) {
-      revert("ZkProtocolUpgradeGovernanceChecks: council governor seat size does not match the params");
+    if (_governor.QUORUM() != _params.councilGovernorQuorumSeats * _params.votesPerCouncilSeat) {
+      revert("ZkProtocolUpgradeGovernanceChecks: council governor quorum does not match the params");
     }
     if (address(_governor.councilVetoGovernor()) != address(_deployment.vetoGovernor)) {
       revert("ZkProtocolUpgradeGovernanceChecks: council governor does not submit proposals to the Veto Governor");

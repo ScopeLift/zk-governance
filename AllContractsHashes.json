@@ -431,10 +431,10 @@
   },
   {
     "contractName": "l1-contracts/council/ZkProtocolUpgradeCouncilGovernor",
-    "evmBytecodeHash": "0xd37e6da698640aa5bcac77bc6bd52cc9add6db26c83926e55e11af6e4712f606",
+    "evmBytecodeHash": "0xeae909e14da1c053d2f445ea0904115e45053787da5f0752438fb9aecc0919f6",
     "evmBytecodePath": "/l1-contracts/council/out/release/ZkProtocolUpgradeCouncilGovernor.sol/ZkProtocolUpgradeCouncilGovernor.json",
-    "evmDeployedBytecodeHash": "0xba5657c13d4862a0775bc2a8746fc75f63177ba8860207abe5abad41ede59cc0",
-    "evmDeployedBytecodeBlakeHash": "0x16b405562a256080bf452374cdfe49c40b09674927a8b122c40d0e6c1a039f0d",
+    "evmDeployedBytecodeHash": "0x1a0544feffec2fd37569b89a8fc6dba6e2206db6cb0d869b04bc7593fc8add47",
+    "evmDeployedBytecodeBlakeHash": "0xf55996a639455cd4dc38d55dd06ce56d2788285dcad5748bcd0644284de2b7b0",
     "evmDeployedBytecodeLength": 20042,
     "zkBytecodeHash": null,
     "zkBytecodePath": null

@@ -104,14 +104,33 @@ Set `MAINNET_RPC_URL` and `SEPOLIA_RPC_URL` in the process environment and omit 
 the pinned Ethereum fork suites as well. To run the Council and Veto unit tests without the part 1
 artifacts, use `--no-match-contract L1ProtocolUpgradeDeployment`.
 
-The Council deployment tooling comes from `l2-contracts/council/script` at `5c666cfff9df834c351d49c48026b10632bc11e2`.
-`DeployBase.sol`, `SupermajorityGovernorChecks.sol`, and `interfaces/IZkProtocolGovernor.sol`
-match upstream apart from their provenance comments.
+`DeployBase.sol`, `SupermajorityGovernorChecks.sol`, and `interfaces/IZkProtocolGovernor.sol` match
+`l2-contracts/council/script` at `5c666cfff9df834c351d49c48026b10632bc11e2` apart from their provenance comments.
 The L1 deployment script, configuration schema, and deployment checks account for the initialized L1 token proxy
 and the fresh Protocol Timelock.
 
-`L1GovernorsConfig.sol` and `L1ProtocolUpgradeGovernanceConfig.sol` hold provisional values pending
-issue #9.
+The [Sepolia](l1-contracts/council/script/DeployZkProtocolUpgradeGovernanceSepolia.s.sol) and
+[Mainnet](l1-contracts/council/script/DeployZkProtocolUpgradeGovernanceMainnet.s.sol) entry points use
+the [Era policy from PR #91](https://github.com/ScopeLift/zk-governance/pull/91). One seat can propose and
+two affirmative seats pass a Council proposal. The Veto Governor allows five days for voting and a four-day
+extension. The override window is 14 days.
+
+Set the initialized Ethereum token proxy, governance admin, Foundation veto guardian, and approved Council
+roster in the chosen Solidity script. The zero addresses and empty roster prevent deployment until configured.
+From `l1-contracts/council/`, export the `SUPERMAJORITY_GOVERNOR` and `OVERRIDE_TIMELOCK` addresses from
+the preceding deployment on that network. Set `SUPERMAJORITY_GOVERNOR_DEPLOYER` if its broadcaster differed.
+Dry-run the corresponding command and review the transactions before broadcasting.
+
+```sh
+forge script script/DeployZkProtocolUpgradeGovernanceSepolia.s.sol:DeployZkProtocolUpgradeGovernanceSepolia \
+  --rpc-url "$SEPOLIA_RPC_URL" --sender "$DEPLOYER_ADDRESS"
+
+forge script script/DeployZkProtocolUpgradeGovernanceMainnet.s.sol:DeployZkProtocolUpgradeGovernanceMainnet \
+  --rpc-url "$MAINNET_RPC_URL" --sender "$DEPLOYER_ADDRESS"
+```
+
+After deployment, set `COUNCIL_TOKEN`, `COUNCIL_GOVERNOR`, `VETO_GOVERNOR`, `PROTOCOL_TIMELOCK`, and
+`DEPLOYER` to the deployed addresses and broadcaster, and repeat the command with `--sig "check()"`.
 
 For each network, retain the public Foundry broadcast records from both governance scripts, the
 matching compiler artifacts, and the exact source revision for explorer verification. Keep dry-run

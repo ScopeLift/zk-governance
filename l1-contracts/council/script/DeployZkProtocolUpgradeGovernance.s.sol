@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 // Copied from l2-contracts/council/script/DeployZkProtocolUpgradeGovernance.s.sol at commit
-// 5c666cfff9df834c351d49c48026b10632bc11e2 and modified for L1.
+// 7b6129bcc10f9ef24a0852a47d9137325ef0f6a8 and modified for L1.
 // L1-specific changes are marked inline.
 
 pragma solidity 0.8.30;
@@ -22,10 +22,9 @@ import {ZkProtocolUpgradeGovernanceChecks} from "script/ZkProtocolUpgradeGoverna
 // Run after `DeployL1Governors`, which deploys the Supermajority Governor and its override timelock and checks their
 // parameters. Deploys the Protocol Timelock, `CouncilERC20`, `ZkProtocolUpgradeCouncilGovernor`, and
 // `ZkProtocolUpgradeVetoGovernor`. Wires Veto to both timelocks, hands the seat token and governors to the governance
-// admin, leaves the Protocol Timelock self-administered, and then checks the whole deployment. The checks confirm that neither this script's deployer nor
-// the Supermajority Governor's deployer kept privileges on any contract. The Supermajority Governor's deployer is read
-// from `SUPERMAJORITY_GOVERNOR_DEPLOYER`, which defaults to this script's broadcaster, and is checked for leftover
-// roles on the override timelock.
+// admin, leaves the Protocol Timelock self-administered, and then checks the whole deployment. The checks confirm both
+// deployers gave up their privileges. Set `SUPERMAJORITY_GOVERNOR_DEPLOYER` to check the override timelock roles when
+// a different account broadcast that deployment.
 //
 // `run` reads the Supermajority Governor and override timelock addresses from the `SUPERMAJORITY_GOVERNOR` and
 // `OVERRIDE_TIMELOCK` environment variables, and optionally `SUPERMAJORITY_GOVERNOR_DEPLOYER`. `check` runs the same
@@ -48,9 +47,9 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
 
   function run() public virtual {
     DeploymentParams memory _params = _deploymentParams();
+    _validateDeploymentParams(_params);
     Deployment memory _deployment;
     (_deployment.supermajorityGovernor, _deployment.overrideTimelock) = _supermajorityGovernorContracts();
-    _validateDeploymentParams(_params);
 
     // The broadcasting account, read inside a broadcast so it is the deployer rather than the script contract.
     vm.startBroadcast();
@@ -59,7 +58,7 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
     address _supermajorityGovernorDeployerAccount = _supermajorityGovernorDeployer(_deployer);
     // L1 checks the deployer against the configured governance authorities.
     _validateDeployer(_params, _deployer);
-    _logDeploymentParams(_params, _deployment, _supermajorityGovernorDeployerAccount);
+    _logDeploymentParams(_params, _deployment, _deployer, _supermajorityGovernorDeployerAccount);
 
     // Fail before deploying anything if the Supermajority Governor or override timelock is wrong. Once the Veto
     // Governor is deployed, replacing its override timelock takes a full ZIP, since only the governance admin can call
@@ -97,10 +96,10 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
   }
 
   function check() public view virtual {
-    address _deployer = vm.envAddress("DEPLOYER");
     // L1 reruns the configuration and deployer checks when verifying an existing deployment.
     DeploymentParams memory _params = _deploymentParams();
     _validateDeploymentParams(_params);
+    address _deployer = vm.envAddress("DEPLOYER");
     _validateDeployer(_params, _deployer);
     _validateDeployment(_params, _deploymentFromEnv(), _deployer, _supermajorityGovernorDeployer(_deployer));
     _log("All deployment checks passed");
@@ -154,6 +153,11 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
         "DeployZkProtocolUpgradeGovernance: councilGovernorProposalThreshold is above one seat; no member could propose"
       );
     }
+    if (_params.councilGovernorQuorumSeats > _params.councilMembers.length) {
+      revert(
+        "DeployZkProtocolUpgradeGovernance: councilGovernorQuorumSeats is above the member count; no proposal could pass"
+      );
+    }
   }
 
   // L1 rejects a deployer who is also the governance admin, veto guardian, or a council member.
@@ -171,17 +175,21 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
   function _logDeploymentParams(
     DeploymentParams memory _params,
     Deployment memory _deployment,
+    address _deployer,
     address _supermajorityGovernorDeployerAccount
   ) internal view {
     _log("Deploying the protocol upgrade council governance with:");
+    _log(string.concat("  deployer:              ", vm.toString(_deployer)));
     _log(string.concat("  zkToken:               ", vm.toString(_params.zkToken)));
     // L1 logs the configured delay before the Protocol Timelock exists.
     _log(string.concat("  protocol timelock delay: ", vm.toString(_params.protocolTimelockMinDelay)));
     _log(string.concat("  governanceAdmin:       ", vm.toString(_params.governanceAdmin)));
+    _log(string.concat("  vetoGuardian:          ", vm.toString(_params.vetoGovernorVetoGuardian)));
     _log(string.concat("  supermajorityGovernor: ", vm.toString(_deployment.supermajorityGovernor)));
     _log(string.concat("  overrideTimelock:      ", vm.toString(address(_deployment.overrideTimelock))));
     _log(string.concat("  supermajorityDeployer: ", vm.toString(_supermajorityGovernorDeployerAccount)));
     _log(string.concat("  vetoThreshold:         ", vm.toString(_params.vetoGovernorVetoThreshold)));
+    _log(string.concat("  council quorum seats:  ", vm.toString(_params.councilGovernorQuorumSeats)));
     _log(string.concat("  council members:       ", vm.toString(_params.councilMembers.length)));
     for (uint256 _i = 0; _i < _params.councilMembers.length; _i += 1) {
       _log(string.concat("    ", vm.toString(_params.councilMembers[_i])));
@@ -225,10 +233,11 @@ abstract contract DeployZkProtocolUpgradeGovernance is ZkProtocolUpgradeGovernan
         initialVotingDelay: _params.councilGovernorVotingDelay,
         initialVotingPeriod: _params.councilGovernorVotingPeriod,
         initialProposalThreshold: _params.councilGovernorProposalThreshold,
-        // Quorum and super-quorum are fixed at one seat; the governor accepts only zero fractions.
+        // Quorum and super-quorum are set in seats; the governor accepts only zero fractions.
         initialQuorumFraction: 0,
         initialSuperQuorumFraction: 0
-      })
+      }),
+      _params.councilGovernorQuorumSeats
     );
 
     // BROADCAST: deploy the Veto Governor

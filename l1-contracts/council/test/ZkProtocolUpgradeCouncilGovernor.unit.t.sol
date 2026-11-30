@@ -15,6 +15,7 @@ import {ZkProtocolUpgradeCouncilGovernor} from "../src/ZkProtocolUpgradeCouncilG
 
 abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {
   uint256 internal constant SEAT = 1e18;
+  uint256 internal constant QUORUM_SEATS = 2;
   string internal constant NAME = "ZKsync Protocol Upgrade Council";
   string internal constant DESCRIPTION = "Sponsor a protocol upgrade";
 
@@ -22,6 +23,7 @@ abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {
   FakeCouncilVetoGovernor internal veto;
   ZkProtocolUpgradeCouncilGovernor internal governor;
   address internal member = makeAddr("council member");
+  address internal secondMember = makeAddr("second council member");
   address internal admin = makeAddr("governor admin");
   address[] internal targets;
   uint256[] internal values;
@@ -30,15 +32,16 @@ abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {
   function setUp() public virtual {
     seats = new CouncilERC20("ZKsync Protocol Upgrade Council Seat", "ZKPUC", address(this), SEAT);
     veto = new FakeCouncilVetoGovernor();
-    governor = _deployGovernor(0, 0);
+    governor = _deployGovernor(0, 0, QUORUM_SEATS);
     seats.mint(member, SEAT);
+    seats.mint(secondMember, SEAT);
     vm.warp(block.timestamp + 1);
     targets.push(makeAddr("upgrade target"));
     values.push(1 ether);
     calldatas.push(abi.encodeWithSignature("upgrade(uint256)", 42));
   }
 
-  function _deployGovernor(uint256 _quorumFraction, uint256 _superQuorumFraction)
+  function _deployGovernor(uint256 _quorumFraction, uint256 _superQuorumFraction, uint256 _quorumSeats)
     internal
     returns (ZkProtocolUpgradeCouncilGovernor)
   {
@@ -53,7 +56,8 @@ abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {
         initialProposalThreshold: SEAT,
         initialQuorumFraction: _quorumFraction,
         initialSuperQuorumFraction: _superQuorumFraction
-      })
+      }),
+      _quorumSeats
     );
   }
 
@@ -83,6 +87,7 @@ abstract contract ZkProtocolUpgradeCouncilGovernorTest is Test {
   function _sponsorAndQueue(string memory _description) internal returns (uint256 _id) {
     _id = _openVoting(_description);
     _vote(_id, member, GovernorCountingSimple.VoteType.For);
+    _vote(_id, secondMember, GovernorCountingSimple.VoteType.For);
     governor.queue(targets, values, calldatas, keccak256(bytes(_description)));
   }
 }
@@ -120,16 +125,28 @@ contract Constructor is ZkProtocolUpgradeCouncilGovernorTest {
     assertEq(governor.proposalThreshold(), SEAT);
   }
 
+  function testFuzz_SetsQuorumInUnitsOfTheSeatToken(uint256 _seatSize, uint256 _quorumSeats) public {
+    _seatSize = _bound(_seatSize, 1, type(uint256).max);
+    _quorumSeats = _bound(_quorumSeats, 1, type(uint256).max / _seatSize);
+    seats = new CouncilERC20("Council Seat", "SEAT", address(this), _seatSize);
+    assertEq(_deployGovernor(0, 0, _quorumSeats).QUORUM(), _seatSize * _quorumSeats);
+  }
+
+  function test_RevertIf_TheQuorumIsZeroSeats() public {
+    vm.expectRevert(ZkProtocolUpgradeCouncilGovernor.ZkProtocolUpgradeCouncilGovernor__InvalidQuorumSeats.selector);
+    _deployGovernor(0, 0, 0);
+  }
+
   function testFuzz_RevertIf_TheQuorumFractionIsNonzero(uint32 _fraction) public {
     _fraction = uint32(_bound(_fraction, 1, 100));
     vm.expectRevert(ZkProtocolUpgradeCouncilGovernor.ZkProtocolUpgradeCouncilGovernor__QuorumFractionDisabled.selector);
-    _deployGovernor(_fraction, 0);
+    _deployGovernor(_fraction, 0, QUORUM_SEATS);
   }
 
   function testFuzz_RevertIf_TheSuperQuorumFractionIsNonzero(uint32 _fraction) public {
     _fraction = uint32(_bound(_fraction, 1, 100));
     vm.expectRevert(ZkProtocolUpgradeCouncilGovernor.ZkProtocolUpgradeCouncilGovernor__QuorumFractionDisabled.selector);
-    _deployGovernor(0, _fraction);
+    _deployGovernor(0, _fraction, QUORUM_SEATS);
   }
 }
 
@@ -163,21 +180,21 @@ contract CountingMode is ZkProtocolUpgradeCouncilGovernorTest {
 }
 
 contract Quorum is ZkProtocolUpgradeCouncilGovernorTest {
-  function testFuzz_StaysAtOneSeatAsMembershipGrows(uint8 _extraSeats) public {
+  function testFuzz_StaysAtTwoSeatsAsMembershipGrows(uint8 _extraSeats) public {
     _addSeats(_extraSeats);
-    assertEq(governor.quorum(governor.clock() - 1), SEAT);
+    assertEq(governor.quorum(governor.clock() - 1), 2 * SEAT);
   }
 }
 
 contract SuperQuorum is ZkProtocolUpgradeCouncilGovernorTest {
-  function testFuzz_StaysAtOneSeatAsMembershipGrows(uint8 _extraSeats) public {
+  function testFuzz_StaysAtTwoSeatsAsMembershipGrows(uint8 _extraSeats) public {
     _addSeats(_extraSeats);
-    assertEq(governor.superQuorum(governor.clock() - 1), SEAT);
+    assertEq(governor.superQuorum(governor.clock() - 1), 2 * SEAT);
   }
 }
 
 contract State is ZkProtocolUpgradeCouncilGovernorTest {
-  function test_OneForSeatImmediatelySucceedsAfterAgainstAndAbstainVotes() public {
+  function test_TheSecondForSeatImmediatelySucceedsAfterAgainstAndAbstainVotes() public {
     address _against = makeAddr("first against");
     address _alsoAgainst = makeAddr("second against");
     address _abstain = makeAddr("abstain");
@@ -189,6 +206,29 @@ contract State is ZkProtocolUpgradeCouncilGovernorTest {
     _vote(_id, _alsoAgainst, GovernorCountingSimple.VoteType.Against);
     _vote(_id, _abstain, GovernorCountingSimple.VoteType.Abstain);
     _vote(_id, member, GovernorCountingSimple.VoteType.For);
+    assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Active));
+    _vote(_id, secondMember, GovernorCountingSimple.VoteType.For);
+    assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Succeeded));
+  }
+
+  function test_ExpiresDefeatedWithOnlyOneForSeat() public {
+    uint256 _id = _openVoting(DESCRIPTION);
+    _vote(_id, member, GovernorCountingSimple.VoteType.For);
+    vm.warp(governor.proposalDeadline(_id) + 1);
+    assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Defeated));
+  }
+
+  function testFuzz_PassesWhenPartialForVotesAddUpToTheSecondSeat(uint64 _votes) public {
+    uint256 _share = _bound(_votes, 1, SEAT - 1);
+    address _first = makeAddr("first partial seat");
+    address _second = makeAddr("second partial seat");
+    seats.mint(_first, _share);
+    seats.mint(_second, SEAT - _share);
+    uint256 _id = _openVoting(DESCRIPTION);
+    _vote(_id, member, GovernorCountingSimple.VoteType.For);
+    _vote(_id, _first, GovernorCountingSimple.VoteType.For);
+    assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Active));
+    _vote(_id, _second, GovernorCountingSimple.VoteType.For);
     assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Succeeded));
   }
 
@@ -202,10 +242,11 @@ contract State is ZkProtocolUpgradeCouncilGovernorTest {
     assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Defeated));
   }
 
-  function testFuzz_ExpiresDefeatedWhenForVotesFallShortOfAFullSeat(uint64 _votes) public {
+  function testFuzz_ExpiresDefeatedWhenForVotesFallShortOfTwoSeats(uint64 _votes) public {
     address _partialMember = makeAddr("partial seat");
     seats.mint(_partialMember, _bound(_votes, 1, SEAT - 1));
     uint256 _id = _openVoting(DESCRIPTION);
+    _vote(_id, member, GovernorCountingSimple.VoteType.For);
     _vote(_id, _partialMember, GovernorCountingSimple.VoteType.For);
     vm.warp(governor.proposalDeadline(_id) + 1);
     assertEq(uint8(governor.state(_id)), uint8(IGovernor.ProposalState.Defeated));

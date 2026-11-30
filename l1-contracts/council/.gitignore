@@ -1,0 +1,7 @@
+/broadcast/**
+!/broadcast/DeployZkProtocolUpgradeGovernanceMainnet.s.sol/
+!/broadcast/DeployZkProtocolUpgradeGovernanceMainnet.s.sol/1/
+!/broadcast/DeployZkProtocolUpgradeGovernanceMainnet.s.sol/1/run-*.json
+!/broadcast/DeployZkProtocolUpgradeGovernanceSepolia.s.sol/
+!/broadcast/DeployZkProtocolUpgradeGovernanceSepolia.s.sol/11155111/
+!/broadcast/DeployZkProtocolUpgradeGovernanceSepolia.s.sol/11155111/run-*.json

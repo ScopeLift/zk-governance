@@ -35,6 +35,8 @@ contract DeployL1ProtocolUpgradeGovernanceHarness is
   DeployZkProtocolUpgradeGovernance,
   L1ProtocolUpgradeGovernanceConfig
 {
+  address internal immutable L1_ZK_TOKEN;
+  uint256 internal immutable CHAIN_ID;
   address internal immutable SUPERMAJORITY_GOVERNOR;
   TimelockController internal immutable OVERRIDE_TIMELOCK;
   address internal immutable SUPERMAJORITY_DEPLOYER;
@@ -45,7 +47,9 @@ contract DeployL1ProtocolUpgradeGovernanceHarness is
     address _supermajorityGovernor,
     address _overrideTimelock,
     address _supermajorityDeployer
-  ) L1ProtocolUpgradeGovernanceConfig(_token, _chainId) {
+  ) {
+    L1_ZK_TOKEN = _token;
+    CHAIN_ID = _chainId;
     SUPERMAJORITY_GOVERNOR = _supermajorityGovernor;
     OVERRIDE_TIMELOCK = TimelockController(payable(_overrideTimelock));
     SUPERMAJORITY_DEPLOYER = _supermajorityDeployer;
@@ -57,6 +61,19 @@ contract DeployL1ProtocolUpgradeGovernanceHarness is
 
   function deploymentParams() external view returns (DeploymentParams memory) {
     return _deploymentParams();
+  }
+
+  function _deploymentParams() internal view override returns (DeploymentParams memory) {
+    address[] memory _members = new address[](2);
+    _members[0] = vm.addr(uint256(keccak256("council member 1")));
+    _members[1] = vm.addr(uint256(keccak256("council member 2")));
+    return _governanceParams(
+      CHAIN_ID,
+      L1_ZK_TOKEN,
+      vm.addr(uint256(keccak256("governance admin"))),
+      vm.addr(uint256(keccak256("foundation veto guardian"))),
+      _members
+    );
   }
 
   function validateDeploymentParams(DeploymentParams memory _params) external view {
@@ -126,7 +143,7 @@ abstract contract L1ProtocolUpgradeDeploymentTest is Test {
 
     assertEq(_councilGovernor.name(), "ZKsync Protocol Upgrade Council");
     assertEq(address(_councilGovernor.token()), address(_script.councilToken()));
-    assertEq(_councilGovernor.QUORUM(), 1e18);
+    assertEq(_councilGovernor.QUORUM(), 2e18);
     assertEq(address(_councilGovernor.councilVetoGovernor()), address(_script.vetoGovernor()));
     assertEq(_councilGovernor.owner(), _script.deploymentParams().governanceAdmin);
     assertEq(_councilGovernor.votingDelay(), 1 days);
@@ -146,10 +163,10 @@ abstract contract L1ProtocolUpgradeDeploymentTest is Test {
     assertEq(_vetoGovernor.timelock(), address(_script.protocolTimelock()));
     assertEq(_vetoGovernor.owner(), _params.governanceAdmin);
     assertEq(_vetoGovernor.votingDelay(), 1 days);
-    assertEq(_vetoGovernor.votingPeriod(), 7 days);
+    assertEq(_vetoGovernor.votingPeriod(), 5 days);
     assertEq(_vetoGovernor.proposalThreshold(), 0);
     assertEq(_vetoGovernor.vetoThreshold(_vetoGovernor.clock()), 630_000_000e18);
-    assertEq(_vetoGovernor.votingPeriodExtension(), 2 days);
+    assertEq(_vetoGovernor.votingPeriodExtension(), 4 days);
     assertEq(_vetoGovernor.minorVetoExtensionThresholdPct(), 50);
     assertEq(_vetoGovernor.vetoGuardian(), _params.vetoGovernorVetoGuardian);
     assertEq(_vetoGovernor.vetoOverrideRole(), governors.overrideTimelock());
@@ -201,6 +218,16 @@ contract L1ProtocolUpgradeDeploymentLocal is L1ProtocolUpgradeDeploymentTest {
     "DeployZkProtocolUpgradeGovernance: expected an initialized timestamp-based L1ZkToken proxy";
   string internal constant INVALID_PROTOCOL_TIMELOCK_ERROR =
     "ZkProtocolUpgradeGovernanceChecks: Protocol Timelock delay or Veto Governor roles are incorrect";
+
+  function testFuzz_RevertIf_TheCouncilQuorumExceedsTheRoster(uint256 _quorumSeats) public {
+    DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
+    ZkProtocolUpgradeDeploymentConfig.DeploymentParams memory _params = _script.deploymentParams();
+    _params.councilGovernorQuorumSeats = _bound(_quorumSeats, _params.councilMembers.length + 1, type(uint256).max);
+    vm.expectRevert(
+      "DeployZkProtocolUpgradeGovernance: councilGovernorQuorumSeats is above the member count; no proposal could pass"
+    );
+    _script.validateDeploymentParams(_params);
+  }
 
   function test_RevertIf_TheVetoOverrideWindowCannotFitASupermajorityOverride() public {
     DeployL1ProtocolUpgradeGovernanceHarness _script = _deployScript(block.chainid, governors.overrideTimelock());
