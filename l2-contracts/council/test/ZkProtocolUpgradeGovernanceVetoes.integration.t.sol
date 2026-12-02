@@ -157,7 +157,7 @@ abstract contract ZkProtocolUpgradeGovernanceVetoesTest is ZkProtocolUpgradeGove
     _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
   }
 
-  function testFuzz_RevertIf_AnyoneButTheGuardianVetoesByGuardian(address _caller) public {
+  function testFuzz_RevertIf_AnyoneButTheGuardianCallsVetoByGuardian(address _caller) public {
     _assumeSafeFuzzedCaller(_caller);
     vm.assume(_caller != vetoGovernor.vetoGuardian());
     Proposal memory _proposal = _protocolUpgradeProposal();
