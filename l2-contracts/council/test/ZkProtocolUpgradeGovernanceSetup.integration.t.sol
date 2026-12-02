@@ -26,8 +26,14 @@ abstract contract ZkProtocolUpgradeGovernanceSetupTest is ZkProtocolUpgradeGover
     assertFalse(protocolTimelock.hasRole(CANCELLER_ROLE, address(protocolGovernor)));
   }
 
-  // Shows the deployments landed in EraVM with the bytecode in the main project's `zkout`. `setUp` checks the EVM build
-  // against that project's sources, but zksolc records no sources, so `zkout` is trusted to come from the same build.
+  // `setUp` deploys these two contracts without a `new` the toolchain resolves: `_registerMainProjectContract` pairs
+  // the main project's EVM init code with its `zkout` bytecode, and `deployCode` relies on foundry-zksync turning its
+  // CREATE into an EraVM deployment. No other check reads which code ended up at the two addresses:
+  // `SupermajorityGovernorChecks` and `_requireProductionWiring` only call getters, which the EVM build or a stand-in
+  // such as `FakeSupermajorityGovernor` answers the same way. This test is not circular: the expected hash comes from
+  // the artifact and the actual one from `AccountCodeStorage`, whose entry for an address is written when a deployment
+  // to it runs in EraVM. Registering the hash writes to neither address: the bytecode copy goes to a scratch account
+  // and the marker to `KnownCodesStorage`. zksolc records no sources, so the test cannot show `zkout` matches them.
   function test_SupermajorityGovernorAndOverrideTimelockRunTheEraVmBytecodeInTheMainProjectsArtifacts() public view {
     assertEq(
       ACCOUNT_CODE_STORAGE.getRawCodeHash(address(supermajorityGovernor)),
