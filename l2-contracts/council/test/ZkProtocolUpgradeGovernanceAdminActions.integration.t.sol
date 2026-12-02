@@ -8,6 +8,9 @@ import {TimelockController} from "@openzeppelin/contracts/governance/TimelockCon
 import {GovernorVetoGuardian} from "council-governance/extensions/GovernorVetoGuardian.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -423,4 +426,12 @@ abstract contract ZkProtocolUpgradeGovernanceAdminActionsTest is ZkProtocolUpgra
 contract ZkProtocolUpgradeGovernanceAdminActionsEraMainnetScript is
   ZkProtocolUpgradeGovernanceAdminActionsTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+/// forge-config: default.fuzz.runs = 8
+/// forge-config: ci.fuzz.runs = 8
+/// forge-config: lite.fuzz.runs = 2
+contract ZkProtocolUpgradeGovernanceAdminActionsEraMainnetDeployed is
+  ZkProtocolUpgradeGovernanceAdminActionsTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

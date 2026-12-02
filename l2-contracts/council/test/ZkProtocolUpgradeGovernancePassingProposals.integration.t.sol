@@ -5,6 +5,9 @@ import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -315,4 +318,12 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
 contract ZkProtocolUpgradeGovernancePassingProposalsEraMainnetScript is
   ZkProtocolUpgradeGovernancePassingProposalsTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+/// forge-config: default.fuzz.runs = 8
+/// forge-config: ci.fuzz.runs = 8
+/// forge-config: lite.fuzz.runs = 2
+contract ZkProtocolUpgradeGovernancePassingProposalsEraMainnetDeployed is
+  ZkProtocolUpgradeGovernancePassingProposalsTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

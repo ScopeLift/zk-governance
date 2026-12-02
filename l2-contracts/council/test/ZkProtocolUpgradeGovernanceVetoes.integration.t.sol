@@ -6,6 +6,9 @@ import {GovernorVetoGuardian} from "council-governance/extensions/GovernorVetoGu
 import {GovernorVetoOverride} from "council-governance/extensions/GovernorVetoOverride.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -293,4 +296,12 @@ abstract contract ZkProtocolUpgradeGovernanceVetoesTest is ZkProtocolUpgradeGove
 contract ZkProtocolUpgradeGovernanceVetoesEraMainnetScript is
   ZkProtocolUpgradeGovernanceVetoesTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+/// forge-config: default.fuzz.runs = 8
+/// forge-config: ci.fuzz.runs = 8
+/// forge-config: lite.fuzz.runs = 2
+contract ZkProtocolUpgradeGovernanceVetoesEraMainnetDeployed is
+  ZkProtocolUpgradeGovernanceVetoesTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

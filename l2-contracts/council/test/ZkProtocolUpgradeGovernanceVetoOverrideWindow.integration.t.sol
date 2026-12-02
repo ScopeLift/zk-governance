@@ -6,6 +6,9 @@ import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensi
 import {GovernorVetoOverride} from "council-governance/extensions/GovernorVetoOverride.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -347,4 +350,12 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtoco
 contract ZkProtocolUpgradeGovernanceVetoOverrideWindowEraMainnetScript is
   ZkProtocolUpgradeGovernanceVetoOverrideWindowTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+/// forge-config: default.fuzz.runs = 8
+/// forge-config: ci.fuzz.runs = 8
+/// forge-config: lite.fuzz.runs = 2
+contract ZkProtocolUpgradeGovernanceVetoOverrideWindowEraMainnetDeployed is
+  ZkProtocolUpgradeGovernanceVetoOverrideWindowTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

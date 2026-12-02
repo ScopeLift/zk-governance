@@ -6,11 +6,17 @@ import {TimelockController} from "@openzeppelin/contracts/governance/TimelockCon
 import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol";
 import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {CouncilERC20} from "council-governance/CouncilERC20.sol";
 import {ZkProtocolUpgradeCouncilGovernor} from "src/ZkProtocolUpgradeCouncilGovernor.sol";
 import {ZkProtocolUpgradeVetoGovernor} from "src/ZkProtocolUpgradeVetoGovernor.sol";
 import {ZkProtocolUpgradeDeploymentConfig} from "script/configs/ZkProtocolUpgradeDeploymentConfig.sol";
+import {ZkProtocolUpgradeGovernanceChecks} from "script/ZkProtocolUpgradeGovernanceChecks.sol";
+import {
+  ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness
+} from "test/harnesses/ProposeProtocolTimelockRoleMigrationEraMainnetHarness.sol";
 import {ProtocolUpgradeTarget} from "test/helpers/ProtocolUpgradeTarget.sol";
+import {IZkCheatcodes} from "test/interfaces/IZkCheatcodes.sol";
 import {Constants} from "test/utils/Constants.sol";
 import {TestHelpers} from "test/utils/TestHelpers.sol";
 
@@ -95,6 +101,45 @@ abstract contract ZkProtocolUpgradeGovernanceTest is TestHelpers, Constants, ZkP
   /// @notice Produces the system under test in its post-migration production configuration.
   function _fetchOrDeploySystem() internal virtual returns (SystemUnderTest memory);
 
+  /// @notice The account that deployed the protocol upgrade governance contracts.
+  function _deployer() internal view virtual returns (address);
+
+  /// @notice Runs `ProposeProtocolTimelockRoleMigrationEraMainnet` against `_deployment` (deployed by
+  /// `_deploymentDeployer`), with `DEFAULT_SENDER` proposing and voting on the live `ZkProtocolGovernor` when the
+  /// Protocol Timelock roles have not yet migrated. If the Veto Governor already holds all three roles on the forked
+  /// block, validates the deployment and post-migration role state without re-proposing. Returns `ZkProtocolGovernor`.
+  function _migrateProtocolTimelockRoles(
+    DeploymentParams memory _params,
+    ZkProtocolUpgradeGovernanceChecks.Deployment memory _deployment,
+    address _deploymentDeployer
+  ) internal returns (IGovernor _protocolGovernor) {
+    IZkCheatcodes(address(vm)).zkVmSkip();
+    ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness _migration =
+      new ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness(_deployment, _deploymentDeployer, DEFAULT_SENDER);
+    _migration.disableLogging();
+    _protocolGovernor = IGovernor(_migration.exposed__protocolGovernor());
+
+    TimelockController _timelock = TimelockController(payable(_params.protocolTimelock));
+    address _vetoGovernor = address(_deployment.vetoGovernor);
+    if (
+      _timelock.hasRole(PROPOSER_ROLE, _vetoGovernor) && _timelock.hasRole(EXECUTOR_ROLE, _vetoGovernor)
+        && _timelock.hasRole(CANCELLER_ROLE, _vetoGovernor)
+    ) {
+      _migration.exposed__validateExistingDeployment();
+      _migration.exposed__checkAfterMigration();
+      return _protocolGovernor;
+    }
+
+    // The governor counts votes one tick before its clock, and votes count from the second after they are delegated,
+    // which is when the script proposes.
+    uint256 _votes =
+      Math.max(_protocolGovernor.quorum(_protocolGovernor.clock() - 1), _protocolGovernor.proposalThreshold());
+    _dealAndDelegateZk(IVotes(_params.zkToken), DEFAULT_SENDER, _votes);
+    vm.warp(block.timestamp + 1);
+
+    _migration.run();
+  }
+
   // Every smoke test relies on the governors being wired to each other and to the Protocol Timelock as in production,
   // so a provenance that gets it wrong fails here rather than in each test.
   function _requireProductionWiring() internal view {
@@ -153,7 +198,16 @@ abstract contract ZkProtocolUpgradeGovernanceTest is TestHelpers, Constants, ZkP
   /// @notice The EraVM bytecode hash zksolc recorded in a main project artifact, which is the code hash of every
   /// contract deployed from it.
   function _mainProjectEraVmBytecodeHash(string memory _artifact) internal view returns (bytes32) {
-    string memory _json = vm.readFile(string.concat(MAIN_PROJECT_ERAVM_ARTIFACTS, _artifact));
+    return _eraVmBytecodeHash(MAIN_PROJECT_ERAVM_ARTIFACTS, _artifact);
+  }
+
+  /// @notice The EraVM bytecode hash zksolc recorded in one of this project's artifacts.
+  function _councilEraVmBytecodeHash(string memory _artifact) internal view returns (bytes32) {
+    return _eraVmBytecodeHash(COUNCIL_ERAVM_ARTIFACTS, _artifact);
+  }
+
+  function _eraVmBytecodeHash(string memory _artifactsDir, string memory _artifact) internal view returns (bytes32) {
+    string memory _json = vm.readFile(string.concat(_artifactsDir, _artifact));
     // zksolc writes the hash without a `0x` prefix.
     return vm.parseBytes32(string.concat("0x", vm.parseJsonString(_json, ".hash")));
   }
