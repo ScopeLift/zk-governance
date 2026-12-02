@@ -36,8 +36,10 @@ contract Constants {
   /// @notice The main l2-contracts project's build output, relative to this project. The smoke tests deploy the
   /// OpenZeppelin v4 contracts that project builds, which this project cannot compile, from its artifacts: EVM ones in
   /// `out` and EraVM ones in `zkout`. Run `forge build src/ZkProtocolGovernor.sol` and
-  /// `forge build --zksync src/ZkProtocolGovernor.sol` in `l2-contracts` first, since the `--zksync` build writes only
-  /// `zkout`.
+  /// `forge build --zksync src/ZkProtocolGovernor.sol --remappings
+  /// 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' --remappings
+  /// 'openzeppelin/=lib/openzeppelin-contracts/contracts/'` in `l2-contracts` first, since the `--zksync` build writes
+  /// only `zkout` and the deployed Supermajority Governor was built with those two remappings.
   string constant MAIN_PROJECT_EVM_ARTIFACTS = "../out/";
   string constant MAIN_PROJECT_ERAVM_ARTIFACTS = "../zkout/";
   /// @notice The main project's root, relative to this project, which the source paths in its artifacts are relative
@@ -45,7 +47,7 @@ contract Constants {
   string constant MAIN_PROJECT_ROOT = "../";
   /// @notice What a setup failure about the main project's artifacts tells the reader to run.
   string constant MAIN_PROJECT_BUILD_COMMANDS =
-    "in l2-contracts, run `forge build src/ZkProtocolGovernor.sol` and `forge build --zksync src/ZkProtocolGovernor.sol`";
+    "in l2-contracts, run `forge build src/ZkProtocolGovernor.sol` and `forge build --zksync src/ZkProtocolGovernor.sol --remappings 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' --remappings 'openzeppelin/=lib/openzeppelin-contracts/contracts/'`";
 
   /// @notice The main project's artifacts of the contracts `DeploySupermajorityGovernor` deploys, relative to its
   /// artifact directories.
