@@ -4,10 +4,13 @@ pragma solidity 0.8.24;
 import {Test} from "forge-std/Test.sol";
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
+import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
 import {ZkProtocolGovernor} from "src/ZkProtocolGovernor.sol";
+import {DeploySupermajorityGovernorEraMainnet} from "script/DeploySupermajorityGovernorEraMainnet.s.sol";
 import {ZkProtocolUpgradeEraMainnetConfig} from "council/script/configs/ZkProtocolUpgradeEraMainnetConfig.sol";
 import {ERC20VotesFake} from "test/fakes/ERC20VotesFake.sol";
 import {DeploySupermajorityGovernorEraMainnetHarness} from "test/harnesses/DeploySupermajorityGovernorHarness.sol";
+import {Constants} from "test/utils/Constants.sol";
 
 interface IZkCheatcodes {
   function zkVmSkip() external;
@@ -165,5 +168,70 @@ contract Check is DeploySupermajorityGovernorTest {
     vm.setEnv("DEPLOYER", vm.toString(DEFAULT_SENDER));
 
     _script.check();
+  }
+}
+
+/// @notice Runs the Era mainnet deployment unchanged on a fork of Era mainnet and shows the governor it deploys works
+/// with the live ZK token.
+contract RunOnEraMainnet is Test, Constants, ZkProtocolUpgradeEraMainnetConfig {
+  DeploySupermajorityGovernorEraMainnet script;
+
+  function setUp() public {
+    vm.createSelectFork(vm.envOr("ZKSYNC_RPC_URL", ZKSYNC_RPC_URL), ERA_MAINNET_FORK_BLOCK);
+    // The default sender pays the fees of the EraVM transactions the script broadcasts.
+    vm.deal(DEFAULT_SENDER, 1 ether);
+    // Deployed in the EVM, as `forge script --zksync` runs it; the contracts it deploys still land in EraVM.
+    IZkCheatcodes(address(vm)).zkVmSkip();
+    script = new DeploySupermajorityGovernorEraMainnet();
+    script.disableLogging();
+    script.run();
+  }
+
+  function test_GovernorCountsVotesOfTheLiveZkTokenByTimestamp() public {
+    ZkProtocolGovernor _governor = script.governor();
+
+    assertEq(address(_governor.token()), _deploymentParams().zkToken);
+    assertEq(_governor.CLOCK_MODE(), "mode=timestamp");
+    assertEq(_governor.clock(), block.timestamp);
+  }
+
+  function test_PassedProposalWithLiveZkVotesCallsOverrideVetoThroughTheOverrideTimelock() public {
+    ZkProtocolGovernor _governor = script.governor();
+    VetoOverrideTarget _target = new VetoOverrideTarget();
+    address _voter = makeAddr("Voter");
+    _dealAndDelegateZk(_voter, SUPERMAJORITY_QUORUM);
+    vm.warp(block.timestamp + 1);
+
+    address[] memory _targets = new address[](1);
+    _targets[0] = address(_target);
+    uint256[] memory _values = new uint256[](1);
+    bytes[] memory _calldatas = new bytes[](1);
+    _calldatas[0] = abi.encodeCall(VetoOverrideTarget.overrideVeto, (42));
+    string memory _description = "Override the veto on proposal 42";
+
+    vm.prank(_voter);
+    uint256 _proposalId = _governor.propose(_targets, _values, _calldatas, _description);
+    vm.warp(_governor.proposalSnapshot(_proposalId) + 1);
+    vm.prank(_voter);
+    _governor.castVote(_proposalId, 1);
+    vm.warp(_governor.proposalDeadline(_proposalId) + 1);
+    bytes32 _descriptionHash = keccak256(bytes(_description));
+    _governor.queue(_targets, _values, _calldatas, _descriptionHash);
+    vm.warp(block.timestamp + _deploymentParams().overrideTimelockMinDelay);
+    _governor.execute(_targets, _values, _calldatas, _descriptionHash);
+
+    assertEq(_target.caller(), address(script.timelock()));
+    assertEq(_target.overriddenProposalId(), 42);
+  }
+
+  // Sets `_holder`'s ZK balance to `_amount` and delegates it to `_holder`; the votes count from the next second.
+  function _dealAndDelegateZk(address _holder, uint256 _amount) internal {
+    IVotes _zkToken = IVotes(_deploymentParams().zkToken);
+    deal(address(_zkToken), _holder, _amount);
+    vm.prank(_holder);
+    _zkToken.delegate(_holder);
+    // `deal` writes the balance directly, and delegating to the account already delegated to moves no votes, so a
+    // holder that delegated before would keep its old votes.
+    require(_zkToken.getVotes(_holder) == _amount, "_dealAndDelegateZk: the holder's votes do not match its balance");
   }
 }
