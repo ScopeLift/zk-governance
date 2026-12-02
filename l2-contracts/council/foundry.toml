@@ -7,11 +7,12 @@
 # overwriting each other's artifacts. The contracts build from this project alone: council-governance is their only
 # dependency, and OpenZeppelin v5 and forge-std come from council-governance's own submodules, the versions upstream
 # builds and tests with. The fork smoke tests (`test/*.integration.t.sol`) also deploy the main project's OpenZeppelin
-# v4 Supermajority Governor and override timelock from its build output, so run `forge build src/ZkProtocolGovernor.sol`
-# and `forge build --zksync src/ZkProtocolGovernor.sol --remappings
-# 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' --remappings
-# 'openzeppelin/=lib/openzeppelin-contracts/contracts/'` in `l2-contracts` (the deployed Supermajority Governor was
-# built with those two remappings) before running them with `FOUNDRY_PROFILE=integration forge test --zksync`.
+# v4 Supermajority Governor and override timelock from its build output, so with `l2-contracts/lib` initialized
+# recursively, run `forge build src/ZkProtocolGovernor.sol` and `forge build --zksync src/ZkProtocolGovernor.sol
+# --remappings 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' --remappings
+# 'openzeppelin/=lib/openzeppelin-contracts/contracts/'` in `l2-contracts` (auto-detection resolves those two prefixes
+# differently on a clean checkout than on the machine that deployed the Supermajority Governor) before running them
+# with `FOUNDRY_PROFILE=integration forge test --zksync`. Bare `forge test --zksync` runs only the unit tests.
 #
 # EraVM bytecode depends on the zksolc version. Build and deploy with foundry-zksync v0.1.10 (zksolc 1.5.15), the
 # release the council workflow installs. zksolc isn't pinned here, because stock forge warns about the `zksync` section
@@ -29,6 +30,9 @@
     { access = "read", path = "../lib/openzeppelin-contracts" },
   ]
   libs = ["lib"]
+  # Smoke tests live in `test/*.integration.t.sol` and run under `[profile.integration]` (8 fuzz runs), so a bare
+  # `forge test --zksync` runs only the unit tests instead of fuzzing every fork smoke test at 256 runs.
+  no_match_path = "test/*.integration.t.sol"
   optimizer = true
   optimizer_runs = 10_000_000
   remappings = [
@@ -52,6 +56,8 @@
 [profile.integration]
   fuzz = { runs = 8 }
   match_path = "test/*.integration.t.sol"
+  # Overrides `[profile.default]`'s `no_match_path` with a pattern that matches no path.
+  no_match_path = "$^"
 
 [profile.lite]
   fuzz = { runs = 50 }

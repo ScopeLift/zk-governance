@@ -59,17 +59,18 @@ jobs:
         run: git submodule update --init --recursive lib/council-governance
 
       # The smoke tests deploy the main project's OpenZeppelin v4 Supermajority Governor and override timelock, which
-      # this project cannot compile, from that project's EVM and EraVM artifacts.
+      # this project cannot compile, from that project's EVM and EraVM artifacts. Reproducing the deployed governor's
+      # exact EraVM bytecode hash requires the full recursive `lib` submodule set (avoiding `forge` auto-install).
       - name: Install the main l2-contracts project's dependencies
         timeout-minutes: 10
         working-directory: ./l2-contracts
-        run: git submodule update --init lib/openzeppelin-contracts lib/openzeppelin-contracts-upgradeable
+        run: git submodule update --init --recursive lib
 
-      # Builds only the Supermajority Governor, which also compiles the override timelock it imports. A whole-project
-      # build would compile the test helpers too, and those need forge-std's own nested submodule. `forge build --zksync`
-      # writes only the EraVM artifacts, so the EVM ones need a plain build too. The deployed Supermajority Governor was
-      # built with these two remappings; passing them explicitly keeps its EraVM bytecode hash identical on a partial
-      # submodule checkout (and anything rebuilding it later, such as explorer verification, needs them too).
+      # Builds only the Supermajority Governor, which also compiles the override timelock it imports. `forge build
+      # --zksync` writes only the EraVM artifacts, so the EVM ones need a plain build too. Auto-detection resolves
+      # `erc4626-tests/=` and `openzeppelin/=` differently on a clean checkout than on the machine that deployed the
+      # Supermajority Governor, so both remappings are passed explicitly (anything rebuilding it later, such as explorer
+      # verification, needs them too alongside the full recursive submodule set).
       - name: Build the main l2-contracts project's artifacts
         timeout-minutes: 30
         working-directory: ./l2-contracts
