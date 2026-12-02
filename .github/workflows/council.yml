@@ -86,8 +86,15 @@ jobs:
           restore-keys: foundry-rpc-council-
 
       # Compiles for both the EVM and EraVM, so there is no separate build step.
-      - name: Run forge tests (ZKsync)
-        timeout-minutes: 60
+      - name: Run forge unit tests (ZKsync)
+        timeout-minutes: 30
+        run: forge test --zksync --no-match-path 'test/*.integration.t.sol'
+
+      # Runs the Era mainnet fork smoke tests under the shared `integration` profile (8 fuzz runs).
+      - name: Run forge smoke tests (ZKsync)
+        timeout-minutes: 45
+        env:
+          FOUNDRY_PROFILE: integration
         run: forge test --zksync
 
   council-lint:

@@ -8,7 +8,8 @@
 # dependency, and OpenZeppelin v5 and forge-std come from council-governance's own submodules, the versions upstream
 # builds and tests with. The fork smoke tests (`test/*.integration.t.sol`) also deploy the main project's OpenZeppelin
 # v4 Supermajority Governor and override timelock from its build output, so run `forge build src/ZkProtocolGovernor.sol`
-# and `forge build --zksync src/ZkProtocolGovernor.sol` in `l2-contracts` before running them.
+# and `forge build --zksync src/ZkProtocolGovernor.sol` in `l2-contracts` before running them with
+# `FOUNDRY_PROFILE=integration forge test --zksync`.
 #
 # EraVM bytecode depends on the zksolc version. Build and deploy with foundry-zksync v0.1.10 (zksolc 1.5.15), the
 # release the council workflow installs. zksolc isn't pinned here, because stock forge warns about the `zksync` section
@@ -40,9 +41,15 @@
   solc_version = "0.8.30"
   verbosity = 3
 
-# CI runs the council tests under --zksync, where every run executes in an emulated EraVM, so it keeps Foundry's default
-# 256 fuzz runs rather than the main project's 2,500.
+# CI runs the council unit tests under --zksync, where every run executes in an emulated EraVM, so it keeps Foundry's
+# default 256 fuzz runs rather than the main project's 2,500.
 [profile.ci]
+
+# The fork smoke tests (`test/*.integration.t.sol`) run whole proposals through emulated EraVM on an Era mainnet fork,
+# so they share a lower fuzz-run count here rather than repeating inline `forge-config` annotations on every suite.
+[profile.integration]
+  fuzz = { runs = 8 }
+  match_path = "test/*.integration.t.sol"
 
 [profile.lite]
   fuzz = { runs = 50 }
