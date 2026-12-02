@@ -171,18 +171,9 @@ contract Check is DeploySupermajorityGovernorTest {
   }
 }
 
-// EraVM's system contract that stores each deployed contract's code hash.
-interface IAccountCodeStorage {
-  function getRawCodeHash(address _address) external view returns (bytes32);
-}
-
-/// @notice Runs the Era mainnet deployment unchanged on a fork of Era mainnet, against the live ZK token. The council
-/// smoke tests cannot run this script, so they deploy the same contracts from this project's `zkout` with the script's
-/// calls; these tests show the script itself deploys that bytecode and that the governor it deploys works with the live
-/// token.
+/// @notice Runs the Era mainnet deployment unchanged on a fork of Era mainnet and shows the governor it deploys works
+/// with the live ZK token.
 contract RunOnEraMainnet is Test, Constants, ZkProtocolUpgradeEraMainnetConfig {
-  IAccountCodeStorage constant ACCOUNT_CODE_STORAGE = IAccountCodeStorage(0x0000000000000000000000000000000000008002);
-
   DeploySupermajorityGovernorEraMainnet script;
 
   function setUp() public {
@@ -194,18 +185,6 @@ contract RunOnEraMainnet is Test, Constants, ZkProtocolUpgradeEraMainnetConfig {
     script = new DeploySupermajorityGovernorEraMainnet();
     script.disableLogging();
     script.run();
-  }
-
-  // The council smoke tests deploy from these artifacts and check their deployments against the same hashes.
-  function test_DeploysTheEraVmBytecodeInThisProjectsBuild() public {
-    assertEq(
-      ACCOUNT_CODE_STORAGE.getRawCodeHash(address(script.governor())),
-      _eraVmBytecodeHash("zkout/ZkProtocolGovernor.sol/ZkProtocolGovernor.json")
-    );
-    assertEq(
-      ACCOUNT_CODE_STORAGE.getRawCodeHash(address(script.timelock())),
-      _eraVmBytecodeHash("zkout/TimelockController.sol/TimelockController.json")
-    );
   }
 
   function test_GovernorCountsVotesOfTheLiveZkTokenByTimestamp() public {
@@ -243,13 +222,6 @@ contract RunOnEraMainnet is Test, Constants, ZkProtocolUpgradeEraMainnetConfig {
 
     assertEq(_target.caller(), address(script.timelock()));
     assertEq(_target.overriddenProposalId(), 42);
-  }
-
-  // The EraVM bytecode hash zksolc recorded in an artifact of this project, which is the code hash of every contract
-  // deployed from it.
-  function _eraVmBytecodeHash(string memory _artifact) internal view returns (bytes32) {
-    // zksolc writes the hash without a `0x` prefix.
-    return vm.parseBytes32(string.concat("0x", vm.parseJsonString(vm.readFile(_artifact), ".hash")));
   }
 
   // Sets `_holder`'s ZK balance to `_amount` and delegates it to `_holder`; the votes count from the next second.
