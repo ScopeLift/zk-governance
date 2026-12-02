@@ -6,6 +6,9 @@ import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensi
 import {GovernorVetoOverride} from "council-governance/extensions/GovernorVetoOverride.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -338,13 +341,12 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverrideWindowTest is ZkProtoco
   }
 }
 
-// Each fuzz run takes a whole proposal through emulated EraVM on an Era mainnet fork, so these tests fuzz fewer runs
-// than the default.
-// Inline config applies to the concrete contract that runs the tests, not to the abstract suite that defines them.
-/// forge-config: default.fuzz.runs = 8
-/// forge-config: ci.fuzz.runs = 8
-/// forge-config: lite.fuzz.runs = 2
 contract ZkProtocolUpgradeGovernanceVetoOverrideWindowEraMainnetScript is
   ZkProtocolUpgradeGovernanceVetoOverrideWindowTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+contract ZkProtocolUpgradeGovernanceVetoOverrideWindowEraMainnetDeployed is
+  ZkProtocolUpgradeGovernanceVetoOverrideWindowTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

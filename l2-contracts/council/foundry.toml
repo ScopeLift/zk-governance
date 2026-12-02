@@ -7,8 +7,12 @@
 # overwriting each other's artifacts. The contracts build from this project alone: council-governance is their only
 # dependency, and OpenZeppelin v5 and forge-std come from council-governance's own submodules, the versions upstream
 # builds and tests with. The fork smoke tests (`test/*.integration.t.sol`) also deploy the main project's OpenZeppelin
-# v4 Supermajority Governor and override timelock from its build output, so run `forge build src/ZkProtocolGovernor.sol`
-# and `forge build --zksync src/ZkProtocolGovernor.sol` in `l2-contracts` before running them.
+# v4 Supermajority Governor and override timelock from its build output, so with `l2-contracts/lib` initialized
+# recursively, run `forge build src/ZkProtocolGovernor.sol` and `forge build --zksync src/ZkProtocolGovernor.sol
+# --remappings 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' --remappings
+# 'openzeppelin/=lib/openzeppelin-contracts/contracts/'` in `l2-contracts` (auto-detection resolves those two prefixes
+# differently on a clean checkout than on the machine that deployed the Supermajority Governor) before running them
+# with `FOUNDRY_PROFILE=integration forge test --zksync`. Bare `forge test --zksync` runs only the unit tests.
 #
 # EraVM bytecode depends on the zksolc version. Build and deploy with foundry-zksync v0.1.10 (zksolc 1.5.15), the
 # release the council workflow installs. zksolc isn't pinned here, because stock forge warns about the `zksync` section
@@ -19,12 +23,16 @@
   # The smoke tests deploy OpenZeppelin v4 contracts from the main l2-contracts project's EVM and EraVM artifacts, after
   # checking them against the sources they were built from.
   fs_permissions = [
+    { access = "read", path = "./zkout" },
     { access = "read", path = "../out" },
     { access = "read", path = "../zkout" },
     { access = "read", path = "../src" },
     { access = "read", path = "../lib/openzeppelin-contracts" },
   ]
   libs = ["lib"]
+  # Smoke tests live in `test/*.integration.t.sol` and run under `[profile.integration]` (8 fuzz runs), so a bare
+  # `forge test --zksync` runs only the unit tests instead of fuzzing every fork smoke test at 256 runs.
+  no_match_path = "test/*.integration.t.sol"
   optimizer = true
   optimizer_runs = 10_000_000
   remappings = [
@@ -39,9 +47,17 @@
   solc_version = "0.8.30"
   verbosity = 3
 
-# CI runs the council tests under --zksync, where every run executes in an emulated EraVM, so it keeps Foundry's default
-# 256 fuzz runs rather than the main project's 2,500.
+# CI runs the council unit tests under --zksync, where every run executes in an emulated EraVM, so it keeps Foundry's
+# default 256 fuzz runs rather than the main project's 2,500.
 [profile.ci]
+
+# The fork smoke tests (`test/*.integration.t.sol`) run whole proposals through emulated EraVM on an Era mainnet fork,
+# so they share a lower fuzz-run count here rather than repeating inline `forge-config` annotations on every suite.
+[profile.integration]
+  fuzz = { runs = 8 }
+  match_path = "test/*.integration.t.sol"
+  # Overrides `[profile.default]`'s `no_match_path` with a pattern that matches no path.
+  no_match_path = "$^"
 
 [profile.lite]
   fuzz = { runs = 50 }

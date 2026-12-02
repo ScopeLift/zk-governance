@@ -4,16 +4,12 @@ pragma solidity 0.8.30;
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
-import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {ZkProtocolUpgradeDeploymentConfig} from "script/configs/ZkProtocolUpgradeDeploymentConfig.sol";
 import {ZkProtocolUpgradeEraMainnetConfig} from "script/configs/ZkProtocolUpgradeEraMainnetConfig.sol";
 import {ZkProtocolUpgradeGovernanceChecks} from "script/ZkProtocolUpgradeGovernanceChecks.sol";
 import {
   DeployZkProtocolUpgradeGovernanceEraMainnetHarness
 } from "test/harnesses/DeployZkProtocolUpgradeGovernanceHarness.sol";
-import {
-  ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness
-} from "test/harnesses/ProposeProtocolTimelockRoleMigrationEraMainnetHarness.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {IZkCheatcodes} from "test/interfaces/IZkCheatcodes.sol";
 
@@ -41,6 +37,10 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetScript is
   ZkProtocolUpgradeGovernanceTest,
   ZkProtocolUpgradeEraMainnetConfig
 {
+  function _deployer() internal pure override returns (address) {
+    return DEFAULT_SENDER;
+  }
+
   function _setUpNetwork() internal override {
     vm.createSelectFork(vm.envOr("ZKSYNC_RPC_URL", string("https://mainnet.era.zksync.io")), ERA_MAINNET_FORK_BLOCK);
     // The main project's scripts read the same variable for whichever network they target.
@@ -60,7 +60,7 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetScript is
       _deployCouncilGovernance(_params, _supermajorityGovernor, _overrideTimelock);
 
     // Step 3: `ZkProtocolGovernor` moves the Protocol Timelock roles to the Veto Governor.
-    IGovernor _protocolGovernor = _migrateProtocolTimelockRoles(_params, _deployment);
+    IGovernor _protocolGovernor = _migrateProtocolTimelockRoles(_params, _deployment, _deployer());
 
     _system = SystemUnderTest({
       councilToken: _deployment.councilToken,
@@ -200,34 +200,6 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetScript is
       supermajorityGovernor: _supermajorityGovernor,
       overrideTimelock: _overrideTimelock
     });
-  }
-
-  /*///////////////////////////////////////////////////////////////
-                Step 3: Protocol Timelock role migration
-  //////////////////////////////////////////////////////////////*/
-
-  /// @notice Runs `ProposeProtocolTimelockRoleMigrationEraMainnet` from `DEFAULT_SENDER` with enough votes both to
-  /// propose and to reach `ZkProtocolGovernor`'s quorum alone. Its proposal passes through the live
-  /// `ZkProtocolGovernor` in place of the script's simulated execution, and the script then checks the roles the
-  /// execution left. Returns `ZkProtocolGovernor`.
-  function _migrateProtocolTimelockRoles(
-    DeploymentParams memory _params,
-    ZkProtocolUpgradeGovernanceChecks.Deployment memory _deployment
-  ) internal returns (IGovernor _protocolGovernor) {
-    IZkCheatcodes(address(vm)).zkVmSkip();
-    ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness _migration =
-      new ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness(_deployment, DEFAULT_SENDER, DEFAULT_SENDER);
-    _migration.disableLogging();
-    _protocolGovernor = IGovernor(_migration.exposed__protocolGovernor());
-
-    // The governor counts votes one tick before its clock, and votes count from the second after they are delegated,
-    // which is when the script proposes.
-    uint256 _votes =
-      Math.max(_protocolGovernor.quorum(_protocolGovernor.clock() - 1), _protocolGovernor.proposalThreshold());
-    _dealAndDelegateZk(IVotes(_params.zkToken), DEFAULT_SENDER, _votes);
-    vm.warp(block.timestamp + 1);
-
-    _migration.run();
   }
 
   /// @notice Both configurations define the deployment params; the Era mainnet one supplies them.

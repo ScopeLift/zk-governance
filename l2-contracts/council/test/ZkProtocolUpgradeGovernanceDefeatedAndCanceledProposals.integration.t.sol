@@ -5,6 +5,9 @@ import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {GovernorCountingSimple} from "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol";
 import {ZkProtocolUpgradeGovernanceTest} from "test/helpers/ZkProtocolUpgradeGovernanceTest.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
 
@@ -312,13 +315,12 @@ abstract contract ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsTest is
   }
 }
 
-// Each fuzz run takes a whole proposal through emulated EraVM on an Era mainnet fork, and each fuzzed address is a new
-// account to fetch from the fork, so these tests fuzz fewer runs than the default.
-// Inline config applies to the concrete contract that runs the tests, not to the abstract suite that defines them.
-/// forge-config: default.fuzz.runs = 8
-/// forge-config: ci.fuzz.runs = 8
-/// forge-config: lite.fuzz.runs = 2
 contract ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsEraMainnetScript is
   ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsTest,
   ZkProtocolUpgradeGovernanceEraMainnetScript
+{}
+
+contract ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsEraMainnetDeployed is
+  ZkProtocolUpgradeGovernanceDefeatedAndCanceledProposalsTest,
+  ZkProtocolUpgradeGovernanceEraMainnetDeployed
 {}

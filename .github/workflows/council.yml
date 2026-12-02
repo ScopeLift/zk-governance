@@ -59,21 +59,26 @@ jobs:
         run: git submodule update --init --recursive lib/council-governance
 
       # The smoke tests deploy the main project's OpenZeppelin v4 Supermajority Governor and override timelock, which
-      # this project cannot compile, from that project's EVM and EraVM artifacts.
+      # this project cannot compile, from that project's EVM and EraVM artifacts. Reproducing the deployed governor's
+      # exact EraVM bytecode hash requires the full recursive `lib` submodule set (avoiding `forge` auto-install).
       - name: Install the main l2-contracts project's dependencies
         timeout-minutes: 10
         working-directory: ./l2-contracts
-        run: git submodule update --init lib/openzeppelin-contracts lib/openzeppelin-contracts-upgradeable
+        run: git submodule update --init --recursive lib
 
-      # Builds only the Supermajority Governor, which also compiles the override timelock it imports. A whole-project
-      # build would compile the test helpers too, and those need forge-std's own nested submodule. `forge build --zksync`
-      # writes only the EraVM artifacts, so the EVM ones need a plain build too.
+      # Builds only the Supermajority Governor, which also compiles the override timelock it imports. `forge build
+      # --zksync` writes only the EraVM artifacts, so the EVM ones need a plain build too. Auto-detection resolves
+      # `erc4626-tests/=` and `openzeppelin/=` differently on a clean checkout than on the machine that deployed the
+      # Supermajority Governor, so both remappings are passed explicitly (anything rebuilding it later, such as explorer
+      # verification, needs them too alongside the full recursive submodule set).
       - name: Build the main l2-contracts project's artifacts
         timeout-minutes: 30
         working-directory: ./l2-contracts
         run: |
           forge build src/ZkProtocolGovernor.sol
-          forge build --zksync src/ZkProtocolGovernor.sol
+          forge build --zksync src/ZkProtocolGovernor.sol \
+            --remappings 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' \
+            --remappings 'openzeppelin/=lib/openzeppelin-contracts/contracts/'
 
       # The smoke tests fork Era mainnet at a pinned block, and foundry caches the state each fork reads. Restoring the
       # cache spares the public RPC most requests, so a slow or rate-limited RPC is less likely to fail the run.
@@ -86,8 +91,15 @@ jobs:
           restore-keys: foundry-rpc-council-
 
       # Compiles for both the EVM and EraVM, so there is no separate build step.
-      - name: Run forge tests (ZKsync)
+      - name: Run forge unit tests (ZKsync)
         timeout-minutes: 30
+        run: forge test --zksync --no-match-path 'test/*.integration.t.sol'
+
+      # Runs the Era mainnet fork smoke tests under the shared `integration` profile (8 fuzz runs).
+      - name: Run forge smoke tests (ZKsync)
+        timeout-minutes: 45
+        env:
+          FOUNDRY_PROFILE: integration
         run: forge test --zksync
 
   council-lint:

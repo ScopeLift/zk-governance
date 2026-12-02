@@ -52,6 +52,14 @@ contract ProposeProtocolTimelockRoleMigrationEraMainnetVoteHarness is
     return _protocolGovernor();
   }
 
+  function exposed__validateExistingDeployment() external view {
+    _validateExistingDeployment();
+  }
+
+  function exposed__checkAfterMigration() external view {
+    _checkAfterMigration(_deployedVetoGovernor());
+  }
+
   // forge-lint: disable-end(mixed-case-function)
 
   // The script reads these: the deployment checks, run against the deployment from the constructor, and the step after
