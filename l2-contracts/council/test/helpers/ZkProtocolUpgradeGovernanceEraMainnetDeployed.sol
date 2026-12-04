@@ -22,16 +22,16 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetDeployed is
   ZkProtocolUpgradeEraMainnetConfig
 {
   /// @notice The account that broadcast both Era mainnet deployment scripts.
-  address internal constant ERA_MAINNET_DEPLOYER = 0x9A490193dE0121C1afB85f8b68e4f93Ac72566e4;
+  address internal constant ERA_MAINNET_DEPLOYER = 0xec170F443645dd9b42C3F13B133B7e46f9309eC4;
 
   /// @notice Live Era mainnet contracts deployed by `DeploySupermajorityGovernorEraMainnet`.
-  address internal constant DEPLOYED_OVERRIDE_TIMELOCK = 0x6cAc340734e64eEC8dDD94834cf5Ac2e939795e9;
-  address internal constant DEPLOYED_SUPERMAJORITY_GOVERNOR = 0x63bB1679b55c9EDdC897869347b81E043328d3a0;
+  address internal constant DEPLOYED_OVERRIDE_TIMELOCK = 0x6094EE26c7c3f1b6B8DBf5B575aFf136D4C9970B;
+  address internal constant DEPLOYED_SUPERMAJORITY_GOVERNOR = 0xfE93c81F5D761cFf1587565E25b25692f1C08718;
 
   /// @notice Live Era mainnet contracts deployed by `DeployZkProtocolUpgradeGovernanceEraMainnet`.
-  address internal constant DEPLOYED_COUNCIL_TOKEN = 0x601DDb3303Ee8957E68193bdaE723d10178C56DC;
-  address internal constant DEPLOYED_COUNCIL_GOVERNOR = 0x9CCDdF2e65ec312b82d7590c847bB08267676382;
-  address internal constant DEPLOYED_VETO_GOVERNOR = 0x72Ae9823e36977781b9B2Ec02A8D278E4A64da4d;
+  address internal constant DEPLOYED_COUNCIL_TOKEN = 0x397558336796b6BD704946C4da1A7885e00a28f7;
+  address internal constant DEPLOYED_COUNCIL_GOVERNOR = 0x5850cb2858e9c6CAE0EB9bD940531F6108b320fc;
+  address internal constant DEPLOYED_VETO_GOVERNOR = 0x1A5386b85B18D431d7C1aa1BD51322B93b4f1cB4;
 
   function _deployer() internal pure override returns (address) {
     return ERA_MAINNET_DEPLOYER;
