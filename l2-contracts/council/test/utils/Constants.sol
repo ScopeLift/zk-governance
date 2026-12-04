@@ -20,9 +20,9 @@ contract Constants {
   /// a fork of it.
   uint256 constant ERA_MAINNET_FORK_BLOCK = 72_650_000;
   /// @notice An Era mainnet block after the Supermajority Governor and council governance deployments (final broadcast
-  /// tx at block 73,155,316) and before the Protocol Timelock role migration. The deployed-provenance smoke tests run
+  /// tx at block 73,214,318) and before the Protocol Timelock role migration. The deployed-provenance smoke tests run
   /// against the live contracts on a fork of it.
-  uint256 constant ERA_MAINNET_DEPLOYED_FORK_BLOCK = 73_155_320;
+  uint256 constant ERA_MAINNET_DEPLOYED_FORK_BLOCK = 73_214_322;
   uint256 constant ERA_MAINNET_CHAIN_ID = 324;
 
   /// @notice This project's EraVM build output and the artifacts of the council contracts it deploys, used to verify
