@@ -37,18 +37,18 @@ contract DeployZkProtocolUpgradeGovernanceTest is Test, ZkProtocolUpgradeEraMain
     vm.deal(DEFAULT_SENDER, 1 ether);
   }
 
-  // Deploys a test double of the override timelock as `DeploySupermajorityGovernor` leaves it: anyone executes and the
-  // timelock administers itself. The real one is an OpenZeppelin v4 contract this project cannot build. The test
-  // contract keeps OpenZeppelin v5's admin role, so tests can grant extra roles; it is not the deployer the checks look
-  // at.
+  // Deploys a test double of the override timelock as `DeploySupermajorityGovernor` deploys it: no proposer or
+  // executor yet, and the timelock administers itself. The real one is an OpenZeppelin v4 contract this project cannot
+  // build. The test contract keeps OpenZeppelin v5's admin role, so tests can grant and revoke roles; it is not the
+  // deployer the checks look at.
   function _deployOverrideTimelock(DeploymentParams memory _params) internal returns (TimelockController _timelock) {
-    address[] memory _openExecutor = new address[](1);
-    _timelock = new TimelockController(_params.overrideTimelockMinDelay, new address[](0), _openExecutor, address(this));
+    _timelock =
+      new TimelockController(_params.overrideTimelockMinDelay, new address[](0), new address[](0), address(this));
     _timelock.grantRole(TIMELOCK_ADMIN_ROLE, address(_timelock));
   }
 
-  // Deploys a test double of the Supermajority Governor with `_settings`, as the override timelock's proposer and
-  // canceller.
+  // Deploys a test double of the Supermajority Governor with `_settings`, as the override timelock's proposer,
+  // canceller and executor.
   function _deployGovernor(TimelockController _timelock, FakeSupermajorityGovernor.Settings memory _settings)
     internal
     returns (address)
@@ -56,6 +56,7 @@ contract DeployZkProtocolUpgradeGovernanceTest is Test, ZkProtocolUpgradeEraMain
     FakeSupermajorityGovernor _governor = new FakeSupermajorityGovernor(_settings);
     _timelock.grantRole(_timelock.PROPOSER_ROLE(), address(_governor));
     _timelock.grantRole(_timelock.CANCELLER_ROLE(), address(_governor));
+    _timelock.grantRole(_timelock.EXECUTOR_ROLE(), address(_governor));
     return address(_governor);
   }
 
@@ -148,7 +149,7 @@ contract Run is DeployZkProtocolUpgradeGovernanceTest {
 
     assertEq(_councilGovernor.name(), "ZKsync Protocol Upgrade Council");
     assertEq(address(_councilGovernor.token()), address(_script.councilToken()));
-    assertEq(_councilGovernor.QUORUM(), 1e18);
+    assertEq(_councilGovernor.QUORUM(), 2e18);
     assertEq(address(_councilGovernor.councilVetoGovernor()), address(_script.vetoGovernor()));
     assertEq(_councilGovernor.owner(), GOVERNANCE_ADMIN);
     assertEq(_councilGovernor.votingDelay(), 1 days);
@@ -166,9 +167,9 @@ contract Run is DeployZkProtocolUpgradeGovernanceTest {
     assertEq(_vetoGovernor.timelock(), PROTOCOL_TIMELOCK);
     assertEq(_vetoGovernor.owner(), GOVERNANCE_ADMIN);
     assertEq(_vetoGovernor.votingDelay(), 1 days);
-    assertEq(_vetoGovernor.votingPeriod(), 7 days);
+    assertEq(_vetoGovernor.votingPeriod(), 5 days);
     assertEq(_vetoGovernor.vetoThreshold(block.timestamp), 630_000_000e18);
-    assertEq(_vetoGovernor.votingPeriodExtension(), 2 days);
+    assertEq(_vetoGovernor.votingPeriodExtension(), 4 days);
     assertEq(_vetoGovernor.minorVetoExtensionThresholdPct(), 50);
     assertEq(_vetoGovernor.vetoGuardian(), 0xF197677d63BF6E2841F5108b8dFd2FD6eCEff74B);
     assertEq(_vetoGovernor.vetoOverrideRole(), address(_script.overrideTimelock()));
@@ -257,6 +258,18 @@ contract Run is DeployZkProtocolUpgradeGovernanceTest {
     _script.run();
   }
 
+  function testFuzz_RevertIf_TheCouncilQuorumIsMoreSeatsThanThereAreMembers(uint256 _quorumSeats) public {
+    DeploymentParams memory _params = _deploymentParams();
+    (address _governor, TimelockController _timelock) = _deploySupermajorityGovernor(_params);
+    _params.councilGovernorQuorumSeats = _bound(_quorumSeats, _params.councilMembers.length + 1, type(uint256).max);
+    DeployZkProtocolUpgradeGovernanceEraMainnetHarness _script = _deployScript(_params, _governor, _timelock);
+
+    vm.expectRevert(
+      "DeployZkProtocolUpgradeGovernance: councilGovernorQuorumSeats is above the member count; no proposal could pass"
+    );
+    _script.run();
+  }
+
   function test_RevertIf_TheProtocolTimelockHasNoCode() public {
     DeploymentParams memory _params = _deploymentParams();
     (address _governor, TimelockController _timelock) = _deploySupermajorityGovernor(_params);
@@ -264,6 +277,27 @@ contract Run is DeployZkProtocolUpgradeGovernanceTest {
     DeployZkProtocolUpgradeGovernanceEraMainnetHarness _script = _deployScript(_params, _governor, _timelock);
 
     vm.expectRevert("DeployZkProtocolUpgradeGovernance: protocolTimelock has no code; set it to the Protocol Timelock");
+    _script.run();
+  }
+
+  function test_RevertIf_TheSupermajorityGovernorIsNotTheOverrideTimelocksExecutor() public {
+    DeploymentParams memory _params = _deploymentParams();
+    (address _governor, TimelockController _timelock) = _deploySupermajorityGovernor(_params);
+    _timelock.revokeRole(_timelock.EXECUTOR_ROLE(), _governor);
+    DeployZkProtocolUpgradeGovernanceEraMainnetHarness _script = _deployScript(_params, _governor, _timelock);
+
+    vm.expectRevert("SupermajorityGovernorChecks: the Supermajority Governor is not the override timelock's executor");
+    _script.run();
+  }
+
+  function test_RevertIf_ExecutionOnTheOverrideTimelockIsOpenToEveryAccount() public {
+    DeploymentParams memory _params = _deploymentParams();
+    (address _governor, TimelockController _timelock) = _deploySupermajorityGovernor(_params);
+    // The timelock treats the zero address holding the executor role as every account holding it.
+    _timelock.grantRole(_timelock.EXECUTOR_ROLE(), address(0));
+    DeployZkProtocolUpgradeGovernanceEraMainnetHarness _script = _deployScript(_params, _governor, _timelock);
+
+    vm.expectRevert("SupermajorityGovernorChecks: override timelock execution is open to every account");
     _script.run();
   }
 
