@@ -336,6 +336,10 @@ contract Run is ProposeProtocolTimelockRoleMigrationTest {
 /// @notice Checks the exact calls of the Era mainnet role migration proposal published for `ZkProtocolGovernor`
 /// against the deployed Veto Governor, on a fork of Era mainnet after the council governance deployment and before the
 /// migration.
+/// @dev Every run forks Era mainnet and fetches state over RPC, so these tests fuzz fewer runs than the default.
+/// forge-config: default.fuzz.runs = 16
+/// forge-config: ci.fuzz.runs = 16
+/// forge-config: lite.fuzz.runs = 4
 contract PublishedMigrationProposal is ProposeProtocolTimelockRoleMigrationTest, Constants {
   function setUp() public override {
     vm.createSelectFork(
