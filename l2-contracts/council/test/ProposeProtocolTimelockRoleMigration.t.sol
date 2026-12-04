@@ -155,6 +155,7 @@ contract ProposeProtocolTimelockRoleMigrationTest is Test {
 /// forge-config: default.fuzz.runs = 16
 /// forge-config: ci.fuzz.runs = 16
 /// forge-config: lite.fuzz.runs = 4
+/// forge-config: deep.fuzz.runs = 160
 contract Run is ProposeProtocolTimelockRoleMigrationTest {
   function testFuzz_ProposesTheMigrationFromTheBroadcaster(address _vetoGovernor) public {
     _assumeValidVetoGovernor(_vetoGovernor);
@@ -340,6 +341,7 @@ contract Run is ProposeProtocolTimelockRoleMigrationTest {
 /// forge-config: default.fuzz.runs = 16
 /// forge-config: ci.fuzz.runs = 16
 /// forge-config: lite.fuzz.runs = 4
+/// forge-config: deep.fuzz.runs = 160
 contract PublishedMigrationProposal is ProposeProtocolTimelockRoleMigrationTest, Constants {
   function setUp() public override {
     vm.createSelectFork(
