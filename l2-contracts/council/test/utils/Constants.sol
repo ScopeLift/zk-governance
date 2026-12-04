@@ -25,6 +25,25 @@ contract Constants {
   uint256 constant ERA_MAINNET_DEPLOYED_FORK_BLOCK = 73_214_322;
   uint256 constant ERA_MAINNET_CHAIN_ID = 324;
 
+  /// @notice The Veto Governor deployed on Era mainnet, which the Protocol Timelock role migration gives the roles to.
+  address constant ERA_MAINNET_VETO_GOVERNOR = 0x1A5386b85B18D431d7C1aa1BD51322B93b4f1cB4;
+  /// @notice The calldata of the six calls in the Era mainnet Protocol Timelock role migration proposal, exactly as
+  /// published for `ZkProtocolGovernor`. Each call targets the Protocol Timelock with no value. The first three grant
+  /// PROPOSER_ROLE, EXECUTOR_ROLE and CANCELLER_ROLE to the Veto Governor; the last three revoke the same roles from
+  /// `ZkProtocolGovernor`.
+  bytes constant MIGRATION_GRANT_PROPOSER_CALLDATA =
+    hex"2f2ff15db09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc10000000000000000000000001a5386b85b18d431d7c1aa1bd51322b93b4f1cb4";
+  bytes constant MIGRATION_GRANT_EXECUTOR_CALLDATA =
+    hex"2f2ff15dd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e630000000000000000000000001a5386b85b18d431d7c1aa1bd51322b93b4f1cb4";
+  bytes constant MIGRATION_GRANT_CANCELLER_CALLDATA =
+    hex"2f2ff15dfd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f7830000000000000000000000001a5386b85b18d431d7c1aa1bd51322b93b4f1cb4";
+  bytes constant MIGRATION_REVOKE_PROPOSER_CALLDATA =
+    hex"d547741fb09aa5aeb3702cfd50b6b62bc4532604938f21248a27a1d5ca736082b6819cc100000000000000000000000076705327e682f2d96943280d99464ab61219e34f";
+  bytes constant MIGRATION_REVOKE_EXECUTOR_CALLDATA =
+    hex"d547741fd8aa0f3194971a2a116679f7c2090f6939c8d4e01a2a8d7e41d55e5351469e6300000000000000000000000076705327e682f2d96943280d99464ab61219e34f";
+  bytes constant MIGRATION_REVOKE_CANCELLER_CALLDATA =
+    hex"d547741ffd643c72710c63c0180259aba6b2d05451e3591a24e58b62239378085726f78300000000000000000000000076705327e682f2d96943280d99464ab61219e34f";
+
   /// @notice This project's EraVM build output and the artifacts of the council contracts it deploys, used to verify
   /// the deployed contracts' EraVM code hashes.
   string constant COUNCIL_ERAVM_ARTIFACTS = "./zkout/";
