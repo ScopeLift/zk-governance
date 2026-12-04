@@ -6,6 +6,7 @@ import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol"
 import {IGovernor} from "@openzeppelin/contracts/governance/IGovernor.sol";
 import {TimelockController} from "@openzeppelin/contracts/governance/TimelockController.sol";
 import {IVotes} from "@openzeppelin/contracts/governance/utils/IVotes.sol";
+import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {
   ProposeProtocolTimelockRoleMigrationEraMainnet
 } from "script/ProposeProtocolTimelockRoleMigrationEraMainnet.s.sol";
@@ -13,6 +14,7 @@ import {
   ProposeProtocolTimelockRoleMigrationEraMainnetHarness
 } from "test/harnesses/ProposeProtocolTimelockRoleMigrationEraMainnetHarness.sol";
 import {IZkCheatcodes} from "test/interfaces/IZkCheatcodes.sol";
+import {Constants} from "test/utils/Constants.sol";
 
 /// @notice Runs the Era mainnet role migration script on a fork of Era mainnet, against the live `ZkProtocolGovernor`,
 /// Protocol Timelock and ZK token.
@@ -328,5 +330,118 @@ contract Run is ProposeProtocolTimelockRoleMigrationTest {
 
     vm.expectRevert("ProposeProtocolTimelockRoleMigration: a Protocol Timelock role is open to every account");
     _script.run();
+  }
+}
+
+/// @notice Checks the exact calls of the Era mainnet role migration proposal published for `ZkProtocolGovernor`
+/// against the deployed Veto Governor, on a fork of Era mainnet after the council governance deployment and before the
+/// migration.
+contract PublishedMigrationProposal is ProposeProtocolTimelockRoleMigrationTest, Constants {
+  function setUp() public override {
+    vm.createSelectFork(
+      vm.envOr("ZKSYNC_RPC_URL", string("https://mainnet.era.zksync.io")), ERA_MAINNET_DEPLOYED_FORK_BLOCK
+    );
+    // The default sender pays for the EraVM calls it makes as the proposer.
+    vm.deal(DEFAULT_SENDER, 1 ether);
+  }
+
+  // The published proposal's targets: the Protocol Timelock, once for each of its six calls.
+  function _publishedTargets() internal pure returns (address[] memory _targets) {
+    _targets = new address[](6);
+    _targets[0] = address(PROTOCOL_TIMELOCK);
+    _targets[1] = address(PROTOCOL_TIMELOCK);
+    _targets[2] = address(PROTOCOL_TIMELOCK);
+    _targets[3] = address(PROTOCOL_TIMELOCK);
+    _targets[4] = address(PROTOCOL_TIMELOCK);
+    _targets[5] = address(PROTOCOL_TIMELOCK);
+  }
+
+  // The published proposal's calldata, in the order of its calls.
+  function _publishedCalldatas() internal pure returns (bytes[] memory _calldatas) {
+    _calldatas = new bytes[](6);
+    _calldatas[0] = MIGRATION_GRANT_PROPOSER_CALLDATA;
+    _calldatas[1] = MIGRATION_GRANT_EXECUTOR_CALLDATA;
+    _calldatas[2] = MIGRATION_GRANT_CANCELLER_CALLDATA;
+    _calldatas[3] = MIGRATION_REVOKE_PROPOSER_CALLDATA;
+    _calldatas[4] = MIGRATION_REVOKE_EXECUTOR_CALLDATA;
+    _calldatas[5] = MIGRATION_REVOKE_CANCELLER_CALLDATA;
+  }
+
+  // Proposes the published calls with `_description` from the default sender, votes them through `ZkProtocolGovernor`
+  // with a quorum of FOR votes, then queues and executes them. The Protocol Timelock's minimum delay is 0, so the
+  // proposal executes as soon as it is queued.
+  function _passAndExecutePublishedProposal(string memory _description) internal {
+    address[] memory _targets = _publishedTargets();
+    uint256[] memory _values = new uint256[](6);
+    bytes[] memory _calldatas = _publishedCalldatas();
+    _dealVotes(
+      DEFAULT_SENDER,
+      Math.max(PROTOCOL_GOVERNOR.quorum(PROTOCOL_GOVERNOR.clock() - 1), PROTOCOL_GOVERNOR.proposalThreshold())
+    );
+
+    vm.prank(DEFAULT_SENDER);
+    uint256 _proposalId = PROTOCOL_GOVERNOR.propose(_targets, _values, _calldatas, _description);
+    vm.warp(PROTOCOL_GOVERNOR.proposalSnapshot(_proposalId) + 1);
+    vm.prank(DEFAULT_SENDER);
+    PROTOCOL_GOVERNOR.castVote(_proposalId, 1);
+    vm.warp(PROTOCOL_GOVERNOR.proposalDeadline(_proposalId) + 1);
+    bytes32 _descriptionHash = keccak256(bytes(_description));
+    PROTOCOL_GOVERNOR.queue(_targets, _values, _calldatas, _descriptionHash);
+    PROTOCOL_GOVERNOR.execute(_targets, _values, _calldatas, _descriptionHash);
+  }
+
+  function test_GrantsEachRoleToTheDeployedVetoGovernorBeforeRevokingItFromZkProtocolGovernor() public pure {
+    address _governor = address(PROTOCOL_GOVERNOR);
+    assertEq(
+      MIGRATION_GRANT_PROPOSER_CALLDATA,
+      abi.encodeCall(IAccessControl.grantRole, (PROPOSER_ROLE, ERA_MAINNET_VETO_GOVERNOR))
+    );
+    assertEq(
+      MIGRATION_GRANT_EXECUTOR_CALLDATA,
+      abi.encodeCall(IAccessControl.grantRole, (EXECUTOR_ROLE, ERA_MAINNET_VETO_GOVERNOR))
+    );
+    assertEq(
+      MIGRATION_GRANT_CANCELLER_CALLDATA,
+      abi.encodeCall(IAccessControl.grantRole, (CANCELLER_ROLE, ERA_MAINNET_VETO_GOVERNOR))
+    );
+    assertEq(MIGRATION_REVOKE_PROPOSER_CALLDATA, abi.encodeCall(IAccessControl.revokeRole, (PROPOSER_ROLE, _governor)));
+    assertEq(MIGRATION_REVOKE_EXECUTOR_CALLDATA, abi.encodeCall(IAccessControl.revokeRole, (EXECUTOR_ROLE, _governor)));
+    assertEq(
+      MIGRATION_REVOKE_CANCELLER_CALLDATA, abi.encodeCall(IAccessControl.revokeRole, (CANCELLER_ROLE, _governor))
+    );
+  }
+
+  function test_MatchesTheProposalTheScriptBuildsForTheDeployedVetoGovernor() public {
+    IZkCheatcodes(address(vm)).zkVmSkip();
+    ProposeProtocolTimelockRoleMigrationEraMainnetHarness _script =
+      new ProposeProtocolTimelockRoleMigrationEraMainnetHarness(ERA_MAINNET_VETO_GOVERNOR);
+
+    ProposeProtocolTimelockRoleMigrationEraMainnet.Proposal memory _proposal = _script.exposed__migrationProposal();
+
+    assertEq(_proposal.targets, _publishedTargets());
+    assertEq(_proposal.values, new uint256[](6));
+    assertEq(_proposal.calldatas.length, 6);
+    assertEq(_proposal.calldatas[0], MIGRATION_GRANT_PROPOSER_CALLDATA);
+    assertEq(_proposal.calldatas[1], MIGRATION_GRANT_EXECUTOR_CALLDATA);
+    assertEq(_proposal.calldatas[2], MIGRATION_GRANT_CANCELLER_CALLDATA);
+    assertEq(_proposal.calldatas[3], MIGRATION_REVOKE_PROPOSER_CALLDATA);
+    assertEq(_proposal.calldatas[4], MIGRATION_REVOKE_EXECUTOR_CALLDATA);
+    assertEq(_proposal.calldatas[5], MIGRATION_REVOKE_CANCELLER_CALLDATA);
+  }
+
+  function testFuzz_MovesTheProtocolTimelockRolesToTheDeployedVetoGovernorOnceZkProtocolGovernorExecutesIt(string memory _description)
+    public
+  {
+    _passAndExecutePublishedProposal(_description);
+
+    address _governor = address(PROTOCOL_GOVERNOR);
+    assertTrue(PROTOCOL_TIMELOCK.hasRole(PROPOSER_ROLE, ERA_MAINNET_VETO_GOVERNOR));
+    assertTrue(PROTOCOL_TIMELOCK.hasRole(EXECUTOR_ROLE, ERA_MAINNET_VETO_GOVERNOR));
+    assertTrue(PROTOCOL_TIMELOCK.hasRole(CANCELLER_ROLE, ERA_MAINNET_VETO_GOVERNOR));
+    assertFalse(PROTOCOL_TIMELOCK.hasRole(PROPOSER_ROLE, _governor));
+    assertFalse(PROTOCOL_TIMELOCK.hasRole(EXECUTOR_ROLE, _governor));
+    assertFalse(PROTOCOL_TIMELOCK.hasRole(CANCELLER_ROLE, _governor));
+    assertTrue(PROTOCOL_TIMELOCK.hasRole(TIMELOCK_ADMIN_ROLE, address(PROTOCOL_TIMELOCK)));
+    assertEq(PROTOCOL_TIMELOCK.getMinDelay(), 0);
   }
 }
