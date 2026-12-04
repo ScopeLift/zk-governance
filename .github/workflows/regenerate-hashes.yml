@@ -39,9 +39,18 @@ jobs:
         working-directory: ./l1-contracts
         run: forge install && forge build
 
+      # Runs what `npm run compile` runs, with two remappings passed explicitly. Both OpenZeppelin submodules hold an
+      # `erc4626-tests` library and a `contracts` directory, so auto-detection resolves `erc4626-tests/` and
+      # `openzeppelin/` to either one depending on the runner. Remappings are hashed into every contract's bytecode
+      # metadata, so leaving them to auto-detection gives different bytecode hashes on different runners.
       - name: Install l2-contracts deps + build (EVM + zkSync)
         working-directory: ./l2-contracts
-        run: forge install && npm install && npm run compile
+        run: |
+          forge install && npm install
+          forge build --zksync \
+            --remappings 'erc4626-tests/=lib/openzeppelin-contracts/lib/erc4626-tests/' \
+            --remappings 'openzeppelin/=lib/openzeppelin-contracts/contracts/'
+          npx hardhat compile
 
       - name: Install root deps
         run: yarn install --frozen-lockfile
