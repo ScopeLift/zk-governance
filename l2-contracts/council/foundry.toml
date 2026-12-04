@@ -64,6 +64,20 @@
   invariant = { runs = 10 }
   optimizer = false
 
+# Local battle testing at ten times CI's fuzz runs; CI does not use these. `deep` fuzzes the unit tests 2,560 times,
+# except the Era mainnet fork tests in `test/ProposeProtocolTimelockRoleMigration.t.sol`, which set 160 inline.
+# `deep-integration` fuzzes the fork smoke tests 80 times. Both raise the rejected-input limit tenfold too, so tests
+# that `vm.assume` keep finding inputs. Run them with `FOUNDRY_PROFILE=deep forge test --zksync` and
+# `FOUNDRY_PROFILE=deep-integration forge test --zksync`.
+[profile.deep]
+  fuzz = { runs = 2_560, max_test_rejects = 655_360 }
+
+[profile.deep-integration]
+  fuzz = { runs = 80, max_test_rejects = 655_360 }
+  match_path = "test/*.integration.t.sol"
+  # Overrides `[profile.default]`'s `no_match_path` with a pattern that matches no path.
+  no_match_path = "$^"
+
 # forge's built-in linter does not resolve the scoped remappings above and fails the build; scopelint is used instead.
 [lint]
   lint_on_build = false
