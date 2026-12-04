@@ -8,8 +8,12 @@ import {
   ZkProtocolUpgradeGovernanceEraMainnetDeployed
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetDeployed.sol";
 import {
+  ZkProtocolUpgradeGovernanceEraMainnetPublishedMigration
+} from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetPublishedMigration.sol";
+import {
   ZkProtocolUpgradeGovernanceEraMainnetScript
 } from "test/helpers/ZkProtocolUpgradeGovernanceEraMainnetScript.sol";
+import {IL1Messenger} from "test/interfaces/IL1Messenger.sol";
 
 /// @notice Council proposals that token holders do not veto: they pass the council once a quorum of members vote FOR,
 /// wait out the Veto Governor's delay and veto vote, and execute through the Protocol Timelock.
@@ -58,6 +62,22 @@ abstract contract ZkProtocolUpgradeGovernancePassingProposalsTest is ZkProtocolU
     _executeThroughCouncil(_proposal);
 
     _assertUpgradeExecutedByProtocolTimelock(_proposal);
+    _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
+  }
+
+  function test_CouncilProposalSendingAnUpgradeProposalToL1ExecutesFromTheProtocolTimelock() public {
+    // ZIP-19's one call, which sends its upgrade proposal to L1 as past protocol upgrade proposals do.
+    Proposal memory _proposal =
+      _singleCallProposal(L1_MESSENGER, abi.encodeCall(IL1Messenger.sendToL1, (ZIP_19_L1_MESSAGE)));
+    _proposal.description = "# Send a protocol upgrade proposal to L1";
+    uint256 _proposalId = _passCouncilProposal(_proposal);
+    _warpPastVetoDeadline(_proposalId);
+    _queueOnProtocolTimelock(_proposal);
+
+    vm.expectEmit(L1_MESSENGER);
+    emit IL1Messenger.L1MessageSent(address(protocolTimelock), keccak256(ZIP_19_L1_MESSAGE), ZIP_19_L1_MESSAGE);
+    _executeThroughCouncil(_proposal);
+
     _assertStates(_proposalId, IGovernor.ProposalState.Executed, IGovernor.ProposalState.Executed);
   }
 
@@ -317,4 +337,9 @@ contract ZkProtocolUpgradeGovernancePassingProposalsEraMainnetScript is
 contract ZkProtocolUpgradeGovernancePassingProposalsEraMainnetDeployed is
   ZkProtocolUpgradeGovernancePassingProposalsTest,
   ZkProtocolUpgradeGovernanceEraMainnetDeployed
+{}
+
+contract ZkProtocolUpgradeGovernancePassingProposalsEraMainnetPublishedMigration is
+  ZkProtocolUpgradeGovernancePassingProposalsTest,
+  ZkProtocolUpgradeGovernanceEraMainnetPublishedMigration
 {}

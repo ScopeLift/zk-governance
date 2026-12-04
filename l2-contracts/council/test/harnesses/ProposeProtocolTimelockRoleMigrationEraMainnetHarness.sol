@@ -17,6 +17,13 @@ contract ProposeProtocolTimelockRoleMigrationEraMainnetHarness is ProposeProtoco
     VETO_GOVERNOR = _vetoGovernor;
   }
 
+  // forge-lint: disable-start(mixed-case-function)
+  function exposed__migrationProposal() external view returns (Proposal memory) {
+    return _migrationProposal(VETO_GOVERNOR);
+  }
+
+  // forge-lint: disable-end(mixed-case-function)
+
   // The script reads these: the Veto Governor that receives the roles, from the constructor, and the deployment checks,
   // which do nothing here.
   function _deployedVetoGovernor() internal view override returns (address) {
