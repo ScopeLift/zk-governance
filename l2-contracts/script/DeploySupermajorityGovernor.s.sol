@@ -17,8 +17,11 @@ import {SupermajorityGovernorChecks} from "council/script/SupermajorityGovernorC
 // project, which uses OpenZeppelin v5.
 //
 // The governor needs the timelock's address and the timelock needs the governor as its proposer, so the timelock is
-// deployed with the deployer as a temporary admin. The deployer grants the governor the proposer and canceller roles
-// and then renounces the admin role, leaving the timelock administered only by itself.
+// deployed with the deployer as a temporary admin. The deployer grants the governor the proposer, canceller and
+// executor roles and then renounces the admin role, leaving the timelock administered only by itself.
+//
+// The governor is the timelock's only executor, so a queued proposal executes only through the governor's `execute`,
+// which anyone can call. No account can execute on the timelock directly.
 abstract contract DeploySupermajorityGovernor is SupermajorityGovernorChecks {
   ZkProtocolGovernor public governor;
   TimelockController public timelock;
@@ -33,15 +36,12 @@ abstract contract DeploySupermajorityGovernor is SupermajorityGovernorChecks {
     // The broadcasting account, read inside the broadcast so it is the deployer rather than the script contract.
     (, address _deployer,) = vm.readCallers();
 
-    address[] memory _executors = new address[](1);
-    _executors[0] = address(0);
-
-    // BROADCAST: deploy the override timelock with the deployer as a temporary admin
-    _log("[1/5] Deploying the override TimelockController");
-    timelock = new TimelockController(_params.overrideTimelockMinDelay, new address[](0), _executors, _deployer);
+    // BROADCAST: deploy the override timelock with no proposer or executor and the deployer as a temporary admin
+    _log("[1/6] Deploying the override TimelockController");
+    timelock = new TimelockController(_params.overrideTimelockMinDelay, new address[](0), new address[](0), _deployer);
 
     // BROADCAST: deploy the Supermajority Governor
-    _log("[2/5] Deploying the Supermajority Governor (ZkProtocolGovernor)");
+    _log("[2/6] Deploying the Supermajority Governor (ZkProtocolGovernor)");
     governor = new ZkProtocolGovernor(
       _params.supermajorityGovernorName,
       IVotes(_params.zkToken),
@@ -54,15 +54,19 @@ abstract contract DeploySupermajorityGovernor is SupermajorityGovernorChecks {
     );
 
     // BROADCAST: make the governor the timelock's proposer
-    _log("[3/5] Granting PROPOSER_ROLE on the override timelock to the governor");
+    _log("[3/6] Granting PROPOSER_ROLE on the override timelock to the governor");
     timelock.grantRole(timelock.PROPOSER_ROLE(), address(governor));
 
     // BROADCAST: make the governor the timelock's canceller
-    _log("[4/5] Granting CANCELLER_ROLE on the override timelock to the governor");
+    _log("[4/6] Granting CANCELLER_ROLE on the override timelock to the governor");
     timelock.grantRole(timelock.CANCELLER_ROLE(), address(governor));
 
+    // BROADCAST: make the governor the timelock's only executor
+    _log("[5/6] Granting EXECUTOR_ROLE on the override timelock to the governor");
+    timelock.grantRole(timelock.EXECUTOR_ROLE(), address(governor));
+
     // BROADCAST: renounce the deployer's temporary admin role
-    _log("[5/5] Renouncing the deployer's TIMELOCK_ADMIN_ROLE on the override timelock");
+    _log("[6/6] Renouncing the deployer's TIMELOCK_ADMIN_ROLE on the override timelock");
     timelock.renounceRole(timelock.TIMELOCK_ADMIN_ROLE(), _deployer);
 
     vm.stopBroadcast();

@@ -79,22 +79,21 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetScript is
   //////////////////////////////////////////////////////////////*/
 
   /// @notice Makes the deployments and calls `DeploySupermajorityGovernor.run` makes, in its order and from its
-  /// deployer: the override timelock with the deployer as a temporary admin and anyone as executor, the Supermajority
-  /// Governor, the governor's proposer and canceller roles, and the deployer renouncing the admin role.
+  /// deployer: the override timelock with the deployer as a temporary admin and no proposer or executor, the
+  /// Supermajority Governor, the governor's proposer, canceller and executor roles, and the deployer renouncing the
+  /// admin role.
   function _deploySupermajorityGovernor(DeploymentParams memory _params)
     internal
     returns (address _governor, TimelockController _timelock)
   {
     _registerMainProjectContract(OVERRIDE_TIMELOCK_ARTIFACT);
     _registerMainProjectContract(SUPERMAJORITY_GOVERNOR_ARTIFACT);
-    // The zero address as executor lets anyone execute a ready operation.
-    address[] memory _executors = new address[](1);
 
     vm.startPrank(DEFAULT_SENDER);
     _timelock = TimelockController(
       payable(deployCode(
           _mainProjectEvmArtifact(OVERRIDE_TIMELOCK_ARTIFACT),
-          abi.encode(_params.overrideTimelockMinDelay, new address[](0), _executors, DEFAULT_SENDER)
+          abi.encode(_params.overrideTimelockMinDelay, new address[](0), new address[](0), DEFAULT_SENDER)
         ))
     );
     _governor = deployCode(
@@ -112,6 +111,7 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetScript is
     );
     _timelock.grantRole(PROPOSER_ROLE, _governor);
     _timelock.grantRole(CANCELLER_ROLE, _governor);
+    _timelock.grantRole(EXECUTOR_ROLE, _governor);
     _timelock.renounceRole(TIMELOCK_ADMIN_ROLE, DEFAULT_SENDER);
     vm.stopPrank();
   }

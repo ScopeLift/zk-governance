@@ -88,7 +88,9 @@ contract Run is DeploySupermajorityGovernorTest {
     assertEq(_timelock.getMinDelay(), OVERRIDE_TIMELOCK_MIN_DELAY);
     assertTrue(_timelock.hasRole(_timelock.PROPOSER_ROLE(), _governor));
     assertTrue(_timelock.hasRole(_timelock.CANCELLER_ROLE(), _governor));
-    assertTrue(_timelock.hasRole(_timelock.EXECUTOR_ROLE(), address(0)));
+    assertTrue(_timelock.hasRole(_timelock.EXECUTOR_ROLE(), _governor));
+    // The zero address holding the role would let every account execute on the timelock directly.
+    assertFalse(_timelock.hasRole(_timelock.EXECUTOR_ROLE(), address(0)));
     assertTrue(_timelock.hasRole(_timelock.TIMELOCK_ADMIN_ROLE(), address(_timelock)));
   }
 
