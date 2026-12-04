@@ -60,7 +60,7 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetDeployed is
 
     // Validates the live deployment against `_params` and `ERA_MAINNET_DEPLOYER`, and migrates the Protocol Timelock
     // roles through the live `ZkProtocolGovernor` if they have not migrated on the forked block yet.
-    IGovernor _protocolGovernor = _migrateProtocolTimelockRoles(_params, _deployment, _deployer());
+    IGovernor _protocolGovernor = _migrateDeployedProtocolTimelockRoles(_params, _deployment);
 
     _system = SystemUnderTest({
       councilToken: _deployment.councilToken,
@@ -72,6 +72,15 @@ abstract contract ZkProtocolUpgradeGovernanceEraMainnetDeployed is
       protocolGovernor: _protocolGovernor,
       zkToken: IVotes(_params.zkToken)
     });
+  }
+
+  /// @notice Hands the live deployment the Protocol Timelock roles with the migration script, and returns
+  /// `ZkProtocolGovernor`. A provenance that migrates another way overrides it.
+  function _migrateDeployedProtocolTimelockRoles(
+    DeploymentParams memory _params,
+    ZkProtocolUpgradeGovernanceChecks.Deployment memory _deployment
+  ) internal virtual returns (IGovernor) {
+    return _migrateProtocolTimelockRoles(_params, _deployment, _deployer());
   }
 
   /// @notice Both configurations define the deployment params; the Era mainnet one supplies them.
