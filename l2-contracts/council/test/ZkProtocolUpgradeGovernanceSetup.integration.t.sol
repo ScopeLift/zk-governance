@@ -72,6 +72,13 @@ abstract contract ZkProtocolUpgradeGovernanceSetupTest is ZkProtocolUpgradeGover
     assertFalse(overrideTimelock.hasRole(TIMELOCK_ADMIN_ROLE, _deployer()));
   }
 
+  function test_SupermajorityGovernorIsTheOnlyExecutorOnTheOverrideTimelock() public view {
+    assertTrue(overrideTimelock.hasRole(EXECUTOR_ROLE, address(supermajorityGovernor)));
+    assertFalse(overrideTimelock.hasRole(EXECUTOR_ROLE, _deployer()));
+    // The zero address would open the role to every account.
+    assertFalse(overrideTimelock.hasRole(EXECUTOR_ROLE, address(0)));
+  }
+
   function test_CouncilProposalPassedWithTheSharedStepsCallsTheTargetFromTheProtocolTimelock() public {
     Proposal memory _proposal = _protocolUpgradeProposal();
 

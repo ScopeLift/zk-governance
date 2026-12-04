@@ -62,6 +62,19 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverridesTest is ZkProtocolUpgr
     _warpPastSupermajorityDeadline(_overrideProposalId);
   }
 
+  /// @notice Passes an override of the veto on `_proposalId` through the Supermajority Governor with the quorum of FOR
+  /// votes from `supermajorityVoter`, queues it on the override timelock and waits out the timelock's delay. Returns
+  /// the override proposal, which is then ready to execute.
+  function _makeVetoOverrideReadyToExecute(uint256 _proposalId) internal returns (Proposal memory _override) {
+    uint256 _overrideProposalId = _proposeVetoOverride(_proposalId);
+    _warpToSupermajorityVoting(_overrideProposalId);
+    _castSupermajorityVote(supermajorityVoter, _overrideProposalId, uint8(GovernorCountingSimple.VoteType.For));
+    _warpPastSupermajorityDeadline(_overrideProposalId);
+    _override = _vetoOverrideProposal(_proposalId);
+    supermajorityGovernor.queue(_override.targets, _override.values, _override.calldatas, _descriptionHash(_override));
+    vm.warp(block.timestamp + overrideTimelock.getMinDelay());
+  }
+
   /// @notice Asserts that the Supermajority Governor defeated `_overrideProposalId`, the override of the veto on
   /// `_proposal`, so the override cannot be queued on the override timelock and the veto stands.
   function _assertOverrideIsDefeatedAndVetoStands(
@@ -220,6 +233,37 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverridesTest is ZkProtocolUpgr
     _assertVetoStands(_proposal, _proposalId);
   }
 
+  function testFuzz_AnyoneExecutesAReadyOverrideThroughTheSupermajorityGovernor(address _caller) public {
+    _assumeSafeFuzzedCaller(_caller);
+    Proposal memory _proposal = _protocolUpgradeProposal();
+    uint256 _proposalId = _passAndVetoByTokenHolders(_proposal);
+    Proposal memory _override = _makeVetoOverrideReadyToExecute(_proposalId);
+
+    vm.prank(_caller);
+    supermajorityGovernor.execute(_override.targets, _override.values, _override.calldatas, _descriptionHash(_override));
+
+    _assertOverriddenProposalExecutes(_proposal, _proposalId);
+  }
+
+  function testFuzz_RevertIf_AnyoneButTheSupermajorityGovernorExecutesOnTheOverrideTimelock(address _caller) public {
+    _assumeSafeFuzzedCaller(_caller);
+    vm.assume(_caller != address(supermajorityGovernor));
+    Proposal memory _proposal = _protocolUpgradeProposal();
+    uint256 _proposalId = _passAndVetoByTokenHolders(_proposal);
+    Proposal memory _override = _makeVetoOverrideReadyToExecute(_proposalId);
+
+    // The Supermajority Governor is the override timelock's only executor, so no one can run the operation there
+    // without going through the governor. OpenZeppelin v4's `GovernorTimelockControl` salts it with the description
+    // hash.
+    _expectRevertMissingTimelockRole(_caller, EXECUTOR_ROLE);
+    vm.prank(_caller);
+    overrideTimelock.executeBatch(
+      _override.targets, _override.values, _override.calldatas, bytes32(0), _descriptionHash(_override)
+    );
+
+    _assertVetoStands(_proposal, _proposalId);
+  }
+
   function test_RevertIf_TheOverrideTimelockOverridesAProposalThatIsNotDefeated() public {
     Proposal memory _proposal = _protocolUpgradeProposal();
     uint256 _proposalId = _passCouncilProposal(_proposal);
@@ -243,13 +287,7 @@ abstract contract ZkProtocolUpgradeGovernanceVetoOverridesTest is ZkProtocolUpgr
     uint256 _proposalId = _passCouncilProposal(_proposal);
     _warpPastVetoDeadline(_proposalId);
 
-    uint256 _overrideProposalId = _proposeVetoOverride(_proposalId);
-    _warpToSupermajorityVoting(_overrideProposalId);
-    _castSupermajorityVote(supermajorityVoter, _overrideProposalId, uint8(GovernorCountingSimple.VoteType.For));
-    _warpPastSupermajorityDeadline(_overrideProposalId);
-    Proposal memory _override = _vetoOverrideProposal(_proposalId);
-    supermajorityGovernor.queue(_override.targets, _override.values, _override.calldatas, _descriptionHash(_override));
-    vm.warp(block.timestamp + overrideTimelock.getMinDelay());
+    Proposal memory _override = _makeVetoOverrideReadyToExecute(_proposalId);
     // The override timelock holds the override role and the window is still open, so the only check `overrideVeto`
     // fails is the one on the proposal's state.
     assertEq(vetoGovernor.vetoOverrideRole(), address(overrideTimelock));

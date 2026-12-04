@@ -7,9 +7,9 @@ import {ZkProtocolUpgradeDeploymentConfig} from "./configs/ZkProtocolUpgradeDepl
 import {IZkProtocolGovernor} from "./interfaces/IZkProtocolGovernor.sol";
 
 // Checks a deployed Supermajority Governor (`ZkProtocolGovernor`) and its override timelock against `DeploymentParams`:
-// the governor's settings, the timelock's delay, that the governor is the timelock's proposer and canceller, that
-// anyone can execute, that the timelock administers itself, and that the deployer holds no role on it. It also checks
-// that the params fit together.
+// the governor's settings, the timelock's delay, that the governor is the timelock's proposer, canceller and executor,
+// that execution on the timelock is not open to every account, that the timelock administers itself, and that the
+// deployer holds no role on it. It also checks that the params fit together.
 //
 // The Supermajority Governor and its timelock are OpenZeppelin v4 contracts, so `DeploySupermajorityGovernor` deploys
 // them from the main l2-contracts project. `DeployZkProtocolUpgradeGovernance` in `l2-contracts/council`, which uses
@@ -89,8 +89,9 @@ abstract contract SupermajorityGovernorChecks is DeployBase, ZkProtocolUpgradeDe
     }
   }
 
-  // Checks that the override timelock has the configured delay, that the Supermajority Governor is its proposer and
-  // canceller, that anyone can execute, that it administers itself, and that `_deployer` holds no role on it.
+  // Checks that the override timelock has the configured delay, that the Supermajority Governor is its proposer,
+  // canceller and executor, that execution is not open to every account, that it administers itself, and that
+  // `_deployer` holds no role on it.
   function _validateOverrideTimelock(
     DeploymentParams memory _params,
     TimelockController _timelock,
@@ -106,8 +107,13 @@ abstract contract SupermajorityGovernorChecks is DeployBase, ZkProtocolUpgradeDe
     if (!_timelock.hasRole(_timelock.CANCELLER_ROLE(), _supermajorityGovernor)) {
       revert("SupermajorityGovernorChecks: the Supermajority Governor is not the override timelock's canceller");
     }
-    if (!_timelock.hasRole(_timelock.EXECUTOR_ROLE(), address(0))) {
-      revert("SupermajorityGovernorChecks: override timelock execution is not open to everyone");
+    if (!_timelock.hasRole(_timelock.EXECUTOR_ROLE(), _supermajorityGovernor)) {
+      revert("SupermajorityGovernorChecks: the Supermajority Governor is not the override timelock's executor");
+    }
+    // The timelock treats the zero address holding EXECUTOR_ROLE as every account holding it, which would let anyone
+    // execute a ready operation without going through the Supermajority Governor.
+    if (_timelock.hasRole(_timelock.EXECUTOR_ROLE(), address(0))) {
+      revert("SupermajorityGovernorChecks: override timelock execution is open to every account");
     }
     if (!_timelock.hasRole(TIMELOCK_ADMIN_ROLE, address(_timelock))) {
       revert("SupermajorityGovernorChecks: the override timelock does not administer itself");
