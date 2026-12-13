@@ -17,6 +17,7 @@ import {DeployL1ZkTokenSepolia} from "../../scripts/governance/DeployL1ZkTokenSe
 import {DeployL1ZkTokenLocalTestConfig} from "./helpers/DeployL1ZkTokenLocalTestConfig.sol";
 import {DeployL1ZkTokenMainnetSimulationConfig} from "./helpers/DeployL1ZkTokenMainnetSimulationConfig.sol";
 import {DeployL1ZkTokenSepoliaSimulationConfig} from "./helpers/DeployL1ZkTokenSepoliaSimulationConfig.sol";
+import {MAINNET_FORK_BLOCK, SEPOLIA_FORK_BLOCK} from "../../council/test/utils/L1ForkBlocks.sol";
 import {SIMULATION_TOKEN_ADMIN, SIMULATION_PROXY_UPGRADE_OWNER} from "./helpers/L1ZkTokenSimulationAddresses.sol";
 
 abstract contract L1ZkTokenDeploymentTest is Test {
@@ -336,10 +337,8 @@ contract L1ZkTokenDeploymentLocal is L1ZkTokenDeploymentTest {
 }
 
 contract L1ZkTokenDeploymentMainnetSimulation is L1ZkTokenDeploymentTest {
-    uint256 internal constant FORK_BLOCK = 26_284_066;
-
     function _setUpNetwork() internal override {
-        vm.createSelectFork("mainnet", FORK_BLOCK);
+        vm.createSelectFork("mainnet", MAINNET_FORK_BLOCK);
     }
 
     function _fetchOrDeploySystem() internal override returns (SystemUnderTest memory) {
@@ -349,10 +348,8 @@ contract L1ZkTokenDeploymentMainnetSimulation is L1ZkTokenDeploymentTest {
 }
 
 contract L1ZkTokenDeploymentSepoliaSimulation is L1ZkTokenDeploymentTest {
-    uint256 internal constant FORK_BLOCK = 12_005_134;
-
     function _setUpNetwork() internal override {
-        vm.createSelectFork("sepolia", FORK_BLOCK);
+        vm.createSelectFork("sepolia", SEPOLIA_FORK_BLOCK);
     }
 
     function _fetchOrDeploySystem() internal override returns (SystemUnderTest memory) {
