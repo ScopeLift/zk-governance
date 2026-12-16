@@ -40,10 +40,10 @@ may require archive access as the pinned blocks age.
 
 ```sh
 # All tests that do not need a network endpoint (also the CI command).
-FOUNDRY_PROFILE=governance forge test --no-match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|GovernorsVoting.*)(Mainnet|Sepolia)(Simulation|Script)$'
+FOUNDRY_PROFILE=governance forge test --no-match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|Governors(Voting|Lifecycle).*)(Mainnet|Sepolia)(Simulation|Script)$'
 
 # Pinned Mainnet and Sepolia simulations. All state changes happen only in the local test EVM.
-FOUNDRY_PROFILE=governance forge test --match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|GovernorsVoting.*)(Mainnet|Sepolia)(Simulation|Script)$' -vvv
+FOUNDRY_PROFILE=governance forge test --match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|Governors(Voting|Lifecycle).*)(Mainnet|Sepolia)(Simulation|Script)$' -vvv
 ```
 
 The [voting suite](test/governance/L1GovernorsVoting.integration.t.sol) runs the same tests independently
@@ -51,12 +51,20 @@ for the Token, GovOps, and Supermajority Governors. It uses the [shared deployme
 and each Governor's own proposal snapshot. The authorized bridge mint models migration, and a separate
 `ZkTokenV3` proxy supplies the holder's Era delegation history.
 
+The [lifecycle suite](test/governance/L1GovernorsLifecycle.integration.t.sol) follows each proposal through
+its Governor and Timelock. Token and GovOps require execution through the Governor. The Supermajority
+Timelock also lets anyone execute a ready batch directly. The tests check these permissions, proposal
+outcomes, events, and the effect of a governance-approved voting delay change.
+
 ```sh
 # All three Governors without RPC endpoints
 FOUNDRY_PROFILE=governance forge test --match-contract 'L1GovernorsVoting.*Local$'
 
 # One Governor on a pinned fork
 FOUNDRY_PROFILE=governance forge test --match-contract L1GovernorsVotingGovOpsSepoliaScript
+
+# All three Governors on the pinned Mainnet and Sepolia forks
+FOUNDRY_PROFILE=governance forge test --match-contract '^L1GovernorsLifecycle.*(Mainnet|Sepolia)Script$'
 ```
 
 The token deployment suite runs locally and on both forks. It checks proxy slots,
@@ -64,10 +72,10 @@ upgrade ownership, administrative roles, absence of initial operational grants, 
 zero initial supply, supply cap, timestamp clock, signature domain, initialization locks,
 mint/transfer/delegate checkpoints, burner authorization, and state-preserving upgrades.
 
-Until owners are selected, fork tests use explicitly named **simulation configurations**
-that inherit the real network scripts and replace only the two zero addresses with test
-actors (`0xa11ce` and `0xb0b`). They validate deployment mechanics and chain checks, not
-the correctness of future governance addresses. After configuring owners, change the fork
+The fork tests deploy fresh contracts using **simulation configurations** that inherit the network
+scripts. The token configurations supply a test administrator and proxy owner (`0xa11ce` and `0xb0b`).
+The Governor configurations supply the new token proxy and three test guardians. These simulations
+leave the future production addresses unverified. After configuring owners and guardians, change the fork
 provenances to instantiate the production concretes directly and update the placeholder
 rejection tests. The local suite continues testing zero-address and wrong-chain rejection.
 
