@@ -38,12 +38,12 @@ forge test
 The `governance` profile builds the L1 token and governors together from `l1-contracts/src/governance/`
 with Solidity 0.8.24, OpenZeppelin 4.9.6, and 200 optimizer runs. Run these commands from the
 repository root with standard Foundry v1.7.1. See the [deployment guide](l1-contracts/DEPLOYMENT.md)
-for running the pinned token fork tests.
+for running the pinned token, Governor deployment, and voting tests on Ethereum forks.
 
 ```sh
 git submodule update --init l2-contracts/lib/openzeppelin-contracts l2-contracts/lib/openzeppelin-contracts-upgradeable
 FOUNDRY_PROFILE=governance forge test --root l1-contracts \
-  --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
+  --no-match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|GovernorsVoting.*)(Mainnet|Sepolia)(Simulation|Script)$'
 yarn build:l1-governance
 ```
 

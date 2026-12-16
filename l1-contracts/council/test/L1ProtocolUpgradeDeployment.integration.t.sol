@@ -12,6 +12,7 @@ import {IERC6372} from "@openzeppelin/contracts/interfaces/IERC6372.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {CouncilERC20} from "council-governance/CouncilERC20.sol";
+import {MAINNET_FORK_BLOCK, SEPOLIA_FORK_BLOCK} from "./utils/L1ForkBlocks.sol";
 import {ZkProtocolUpgradeCouncilGovernor} from "../src/ZkProtocolUpgradeCouncilGovernor.sol";
 import {ZkProtocolUpgradeVetoGovernor} from "../src/ZkProtocolUpgradeVetoGovernor.sol";
 import {DeployZkProtocolUpgradeGovernance} from "../script/DeployZkProtocolUpgradeGovernance.s.sol";
@@ -105,7 +106,7 @@ abstract contract L1ProtocolUpgradeDeploymentTest is Test {
   string internal constant TOKEN_SCRIPT_ARTIFACT =
     "../governance/out/DeployL1ZkTokenLocalTestConfig.sol/DeployL1ZkTokenLocalTestConfig.json";
   string internal constant GOVERNOR_SCRIPT_ARTIFACT =
-    "../governance/out/L1GovernorsDeployment.integration.t.sol/DeployL1GovernorsSimulation.json";
+    "../governance/out/L1GovernorsLocal.sol/DeployL1GovernorsSimulation.json";
 
   address internal zkToken;
   IL1GovernorDeployment internal governors;
@@ -414,12 +415,12 @@ contract L1ProtocolUpgradeDeploymentLocal is L1ProtocolUpgradeDeploymentTest {
 
 contract L1ProtocolUpgradeDeploymentMainnetSimulation is L1ProtocolUpgradeDeploymentTest {
   function _selectFork() internal override {
-    vm.createSelectFork(vm.envString("MAINNET_RPC_URL"), 26_284_066);
+    vm.createSelectFork(vm.envString("MAINNET_RPC_URL"), MAINNET_FORK_BLOCK);
   }
 }
 
 contract L1ProtocolUpgradeDeploymentSepoliaSimulation is L1ProtocolUpgradeDeploymentTest {
   function _selectFork() internal override {
-    vm.createSelectFork(vm.envString("SEPOLIA_RPC_URL"), 12_005_134);
+    vm.createSelectFork(vm.envString("SEPOLIA_RPC_URL"), SEPOLIA_FORK_BLOCK);
   }
 }

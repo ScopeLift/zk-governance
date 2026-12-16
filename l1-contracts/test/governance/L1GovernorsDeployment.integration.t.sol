@@ -1,33 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {Test} from "forge-std/Test.sol";
 import {GovernorVotes} from "openzeppelin-contracts-v4/governance/extensions/GovernorVotes.sol";
 import {GovernorTimelockControl} from "openzeppelin-contracts-v4/governance/extensions/GovernorTimelockControl.sol";
 import {GovernorPreventLateQuorum} from "openzeppelin-contracts-v4/governance/extensions/GovernorPreventLateQuorum.sol";
 import {TimelockController} from "openzeppelin-contracts-v4/governance/TimelockController.sol";
-import {L1ZkToken} from "../../src/governance/L1ZkToken.sol";
 import {DeployL1Governors} from "../../scripts/governance/DeployL1Governors.s.sol";
 import {expectedGovernorParams} from "./helpers/L1GovernorsSimulationParams.sol";
-import {DeployL1ZkTokenLocalTestConfig} from "./helpers/DeployL1ZkTokenLocalTestConfig.sol";
-
-contract DeployL1GovernorsSimulation is DeployL1Governors {
-  L1ZkToken internal immutable L1_ZK_TOKEN;
-
-  constructor(L1ZkToken _token) {
-    L1_ZK_TOKEN = _token;
-  }
-
-  function run() public override {
-    DeployL1Governors.run();
-  }
-
-  function _getDeploymentParams() internal view override returns (DeploymentParams memory) {
-    return expectedGovernorParams(L1_ZK_TOKEN, vm);
-  }
-
-  function _log(string memory) internal pure override {}
-}
+import {L1GovernorsTest} from "./helpers/L1GovernorsTest.sol";
+import {L1GovernorsLocal} from "./helpers/L1GovernorsLocal.sol";
+import {L1GovernorsMainnetScript} from "./helpers/L1GovernorsMainnetScript.sol";
+import {L1GovernorsSepoliaScript} from "./helpers/L1GovernorsSepoliaScript.sol";
 
 contract DeployL1GovernorsValidationHarness is DeployL1Governors {
   DeploymentParams internal params;
@@ -47,57 +30,34 @@ contract DeployL1GovernorsValidationHarness is DeployL1Governors {
   function _log(string memory) internal pure override {}
 }
 
-abstract contract L1GovernorsDeploymentTest is Test {
-  DeployL1Governors internal deployment;
+abstract contract L1GovernorsDeploymentTest is L1GovernorsTest {
   DeployL1Governors.DeploymentParams internal params;
-  L1ZkToken internal tokenImplementation;
-
-  function setUp() public virtual {
-    _selectFork();
-    DeployL1ZkTokenLocalTestConfig _tokenDeployment =
-      new DeployL1ZkTokenLocalTestConfig(block.chainid, makeAddr("token admin"), makeAddr("proxy owner"));
-    _tokenDeployment.run();
-    tokenImplementation = _tokenDeployment.implementation();
-    params = expectedGovernorParams(_tokenDeployment.token(), vm);
-    deployment = _createDeployment(_tokenDeployment.token());
-    deployment.run();
-  }
 
   function test_DeploysTokenGovernorWithEraSettings() public view {
-    _assertGovernor(address(deployment.tokenGovernor()), deployment.tokenTimelock(), params.tokenGovernor);
-    assertEq(deployment.tokenGovernor().VETO_GUARDIAN(), params.tokenVetoGuardian);
-    assertEq(deployment.tokenGovernor().PROPOSE_GUARDIAN(), params.tokenProposeGuardian);
-    assertEq(deployment.tokenGovernor().isProposeGuarded(), params.isTokenProposeGuarded);
+    _assertGovernor(address(system.tokenGovernor), system.tokenTimelock, params.tokenGovernor);
+    assertEq(system.tokenGovernor.VETO_GUARDIAN(), params.tokenVetoGuardian);
+    assertEq(system.tokenGovernor.PROPOSE_GUARDIAN(), params.tokenProposeGuardian);
+    assertEq(system.tokenGovernor.isProposeGuarded(), params.isTokenProposeGuarded);
   }
 
   function test_DeploysGovOpsGovernorWithEraSettings() public view {
-    _assertGovernor(address(deployment.govOpsGovernor()), deployment.govOpsTimelock(), params.govOpsGovernor);
-    assertEq(deployment.govOpsGovernor().VETO_GUARDIAN(), params.govOpsVetoGuardian);
+    _assertGovernor(address(system.govOpsGovernor), system.govOpsTimelock, params.govOpsGovernor);
+    assertEq(system.govOpsGovernor.VETO_GUARDIAN(), params.govOpsVetoGuardian);
   }
 
   function test_DeploysSupermajorityGovernorWithEraSettings() public view {
-    _assertGovernor(
-      address(deployment.supermajorityGovernor()), deployment.overrideTimelock(), params.supermajorityGovernor
-    );
+    _assertGovernor(address(system.supermajorityGovernor), system.overrideTimelock, params.supermajorityGovernor);
   }
 
   function test_AssignsEachGovernorItsOwnSelfAdministeredTimelock() public view {
-    assertNotEq(address(deployment.tokenTimelock()), address(deployment.govOpsTimelock()));
-    assertNotEq(address(deployment.tokenTimelock()), address(deployment.overrideTimelock()));
-    assertNotEq(address(deployment.govOpsTimelock()), address(deployment.overrideTimelock()));
+    assertNotEq(address(system.tokenTimelock), address(system.govOpsTimelock));
+    assertNotEq(address(system.tokenTimelock), address(system.overrideTimelock));
+    assertNotEq(address(system.govOpsTimelock), address(system.overrideTimelock));
 
-    _assertTimelock(
-      deployment.tokenTimelock(), address(deployment.tokenGovernor()), address(deployment.tokenGovernor())
-    );
-    _assertTimelock(
-      deployment.govOpsTimelock(), address(deployment.govOpsGovernor()), address(deployment.govOpsGovernor())
-    );
-    _assertTimelock(deployment.overrideTimelock(), address(deployment.supermajorityGovernor()), address(0));
+    _assertTimelock(system.tokenTimelock, address(system.tokenGovernor), address(system.tokenGovernor));
+    _assertTimelock(system.govOpsTimelock, address(system.govOpsGovernor), address(system.govOpsGovernor));
+    _assertTimelock(system.overrideTimelock, address(system.supermajorityGovernor), address(0));
   }
-
-  function _selectFork() internal virtual {}
-
-  function _createDeployment(L1ZkToken _token) internal virtual returns (DeployL1Governors);
 
   function _assertGovernor(
     address _governorAddress,
@@ -119,7 +79,7 @@ abstract contract L1GovernorsDeploymentTest is Test {
   }
 
   function _assertTimelock(TimelockController _timelock, address _governor, address _executor) internal view {
-    address _deployer = deployment.deployer();
+    address _deployer = system.deployer;
     assertTrue(_timelock.hasRole(_timelock.TIMELOCK_ADMIN_ROLE(), address(_timelock)));
     assertTrue(_timelock.hasRole(_timelock.PROPOSER_ROLE(), _governor));
     assertTrue(_timelock.hasRole(_timelock.CANCELLER_ROLE(), _governor));
@@ -130,13 +90,17 @@ abstract contract L1GovernorsDeploymentTest is Test {
     assertFalse(_timelock.hasRole(_timelock.CANCELLER_ROLE(), _deployer));
     assertFalse(_timelock.hasRole(_timelock.EXECUTOR_ROLE(), _deployer));
   }
+
+  function _setUpSuite() internal override {
+    params = expectedGovernorParams(system.token, vm);
+  }
 }
 
-contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest {
-  function _createDeployment(L1ZkToken _token) internal override returns (DeployL1Governors) {
-    return new DeployL1GovernorsSimulation(_token);
-  }
+contract L1GovernorsDeploymentMainnetSimulation is L1GovernorsDeploymentTest, L1GovernorsMainnetScript {}
 
+contract L1GovernorsDeploymentSepoliaSimulation is L1GovernorsDeploymentTest, L1GovernorsSepoliaScript {}
+
+contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest, L1GovernorsLocal {
   function test_RevertIf_TheConfigurationTargetsAnotherChain() public {
     DeployL1Governors.DeploymentParams memory _params = params;
     _params.chainId = block.chainid + 1;
@@ -148,7 +112,7 @@ contract L1GovernorsDeploymentLocal is L1GovernorsDeploymentTest {
 
   function test_RevertIf_TheTokenIsAnImplementationInsteadOfTheInitializedProxy() public {
     DeployL1Governors.DeploymentParams memory _params = params;
-    _params.token = tokenImplementation;
+    _params.token = system.tokenImplementation;
     DeployL1GovernorsValidationHarness _script = new DeployL1GovernorsValidationHarness(_params);
 
     vm.expectRevert("DeployL1Governors: expected an initialized timestamp-based L1ZkToken proxy");

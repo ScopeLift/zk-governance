@@ -40,13 +40,26 @@ may require archive access as the pinned blocks age.
 
 ```sh
 # All tests that do not need a network endpoint (also the CI command).
-FOUNDRY_PROFILE=governance forge test --no-match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation'
+FOUNDRY_PROFILE=governance forge test --no-match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|GovernorsVoting.*)(Mainnet|Sepolia)(Simulation|Script)$'
 
-# Both pinned fork suites. All state changes happen only in the local test EVM.
-FOUNDRY_PROFILE=governance forge test --match-contract 'L1ZkTokenDeployment(Mainnet|Sepolia)Simulation' -vvv
+# Pinned Mainnet and Sepolia simulations. All state changes happen only in the local test EVM.
+FOUNDRY_PROFILE=governance forge test --match-contract '^L1(ZkTokenDeployment|GovernorsDeployment|GovernorsVoting.*)(Mainnet|Sepolia)(Simulation|Script)$' -vvv
 ```
 
-The shared integration suite runs locally and on both forks. It checks proxy slots,
+The [voting suite](test/governance/L1GovernorsVoting.integration.t.sol) runs the same tests independently
+for the Token, GovOps, and Supermajority Governors. It uses the [shared deployment setup](test/governance/helpers/L1GovernorsTest.sol)
+and each Governor's own proposal snapshot. The authorized bridge mint models migration, and a separate
+`ZkTokenV3` proxy supplies the holder's Era delegation history.
+
+```sh
+# All three Governors without RPC endpoints
+FOUNDRY_PROFILE=governance forge test --match-contract 'L1GovernorsVoting.*Local$'
+
+# One Governor on a pinned fork
+FOUNDRY_PROFILE=governance forge test --match-contract L1GovernorsVotingGovOpsSepoliaScript
+```
+
+The token deployment suite runs locally and on both forks. It checks proxy slots,
 upgrade ownership, administrative roles, absence of initial operational grants, metadata,
 zero initial supply, supply cap, timestamp clock, signature domain, initialization locks,
 mint/transfer/delegate checkpoints, burner authorization, and state-preserving upgrades.
